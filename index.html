@@ -520,8 +520,6 @@ function makeScene(T, canvas, calm) {
     var f = fit(g, b.t, '400 $px "Tiro Bangla", serif', 520, 300, [84, 74, 66, 58, 50, 44, 38, 33], 1.12), y = 84 + f.s * .8;
     f.L.forEach(function (l) { g.fillText(l, 62, y); y += f.s * 1.12; });
     var au = fit(g, b.a || '', '500 $px "Anek Bangla", sans-serif', 520, 80, [33, 29, 26], 1.2); g.globalAlpha = .85; y = Math.max(y + 8, y); au.L.forEach(function (l, j) { g.fillText(l, 62, y + 14 + j * au.s * 1.2); }); g.globalAlpha = 1;
-    // the pocket for the library card
-    g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(48, 512, 544, 404);
     var r = g.createLinearGradient(0, 0, 60, 0); r.addColorStop(0, 'rgba(0,0,0,.4)'); r.addColorStop(.5, 'rgba(255,255,255,.12)'); r.addColorStop(.62, 'rgba(0,0,0,.22)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 60, h);
     return c;
   }
