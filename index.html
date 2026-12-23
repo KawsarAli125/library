@@ -75,6 +75,13 @@ h1 { margin:0; font-family:'Tiro Bangla','Anek Bangla',serif; font-weight:400; f
 #mine { display:flex; align-items:center; gap:8px; margin-top:10px; overflow-x:auto; scrollbar-width:none; } #mine span { flex:none; min-height:44px; display:flex; align-items:center; padding:0 14px; border-radius:22px; background:rgba(7,19,15,.85); font-size:15px; font-weight:600; }
 #mine button { flex:none; max-width:230px; min-height:44px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding:0 15px; border:1px solid rgba(245,234,210,.4); border-radius:22px; background:rgba(7,19,15,.85); font-size:15px; } #hits:not([hidden]) + #mine { display:none; } #mine .late { border-color:#ff9d78; color:#ffc4ab; }
 #hint { position:fixed; z-index:2; left:0; right:0; bottom:calc(22px + env(safe-area-inset-bottom)); margin:0; text-align:center; text-shadow:0 1px 10px #000,0 0 3px #000; opacity:0; transition:opacity .6s; pointer-events:none; }
+#lists { display:none; }
+@media (max-aspect-ratio:4/5) { /* on a phone only two or three shelves are in view: every list has a button, in its own colour */
+  #lists { position:fixed; z-index:2; left:0; right:0; bottom:calc(14px + env(safe-area-inset-bottom)); display:grid; grid-auto-flow:column; grid-template-rows:auto auto; justify-content:start; gap:8px; padding:0 16px; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none; opacity:0; visibility:hidden; transition:opacity .5s; }
+  #lists::-webkit-scrollbar { display:none; } #lists button { min-height:46px; padding:0 16px; border:1px solid rgba(255,237,200,.5); border-radius:12px; color:#fff8e6; font-size:16px; font-weight:700; white-space:nowrap; } #lists button:active { transform:scale(.97); }
+  [data-stage=in] #lists { opacity:1; visibility:visible; } .flat #lists, #hall:has(#q:focus) ~ #lists, #hall:has(#hits:not([hidden])) ~ #lists { display:none; }
+  #hint { bottom:calc(126px + env(safe-area-inset-bottom)) !important; }
+}
 [data-stage=in] #hint { opacity:1; } #hint.gone { opacity:0 !important; } .flat #hint { display:none; }
 #tip { position:fixed; z-index:5; left:0; top:0; max-width:320px; padding:7px 12px; border-radius:8px; background:var(--cream); color:var(--ink); font-weight:600; line-height:1.25; pointer-events:none; }
 
@@ -118,6 +125,7 @@ h1 { margin:0; font-family:'Tiro Bangla','Anek Bangla',serif; font-weight:400; f
   <section id="after" class="panel"><h1 id="dt" tabindex="-1"></h1><p id="dl"></p><div class="acts"><button class="go" id="end">ঠিক আছে</button><button class="link" id="more">আরেকটা বইয়ের জন্য ভেতরে যান</button></div><p class="err" id="derr" role="alert"></p></section>
   <div id="card" hidden></div>
 </main>
+<nav id="lists" aria-label="বইয়ের বিভাগ"></nav>
 <p id="hint">টেনে ঘুরে দেখুন, যেকোনো বইয়ে চাপ দিন</p>
 <div id="tip" hidden></div>
 <div id="live" class="sr" aria-live="polite"></div>
@@ -132,7 +140,7 @@ var THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.m
 function makeScene(T, canvas, calm) {
   var W = 1, H = 1, tall = false;
   var R = 3.6, CZ = -4.6, BAYS = 7, BW = 1.25, STEP = 2 * Math.atan(BW / 2 / R);
-  var ROWS = [2.05, 1.5, .95], BH = .42, BD = .28;
+  var ROWS = [1.89, 1.12, .35], CELL = .72, SIGN = .21, BH = .54, BD = .36, EYE = 1.5; // ROWS: where the books of each shelf stand; CELL: open height of a shelf
   var V = function (x, y, z) { return new T.Vector3(x, y, z); };
   var gl = new T.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' });
   gl.toneMapping = T.ACESFilmicToneMapping; gl.toneMappingExposure = 1.12;
@@ -147,17 +155,11 @@ function makeScene(T, canvas, calm) {
     if (rx) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry || rx); }
     return t;
   }
-  function grain(base, dark, light) {
-    return function (g, w, h) {
-      g.fillStyle = base; g.fillRect(0, 0, w, h);
-      for (var i = 0; i < 260; i++) {
-        var x = rnd() * w, wob = rnd() * 7; g.strokeStyle = rnd() > .5 ? dark : light; g.globalAlpha = .05 + rnd() * .16; g.lineWidth = .5 + rnd() * 2.2;
-        g.beginPath(); for (var y = 0; y <= h; y += 16) g.lineTo(x + Math.sin(y / 60 + i) * wob, y); g.stroke();
-      }
-      g.globalAlpha = 1;
-    };
-  }
-  var woodT = paint(256, 512, grain('#5a3a22', '#2a170b', '#8a5f3a'), 1.4, .7);
+  var poleT = paint(128, 512, function (g, w, h) { // bamboo: round, straw coloured, with its rings
+    g.fillStyle = '#b48d4e'; g.fillRect(0, 0, w, h);
+    for (var i = 0; i < 70; i++) { g.globalAlpha = .05 + rnd() * .12; g.fillStyle = rnd() > .5 ? '#7d5a26' : '#dcbc7c'; g.fillRect(rnd() * w, 0, .6 + rnd() * 2, h); }
+    g.globalAlpha = 1; [70, 330].forEach(function (y) { g.fillStyle = 'rgba(70,45,15,.75)'; g.fillRect(0, y, w, 5); g.fillStyle = 'rgba(240,215,160,.6)'; g.fillRect(0, y + 5, w, 5); });
+  }, 1, .55);
   var glowT = paint(256, 256, function (g, w) {
     var r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
     r.addColorStop(0, 'rgba(255,205,135,1)'); r.addColorStop(.35, 'rgba(255,170,85,.38)'); r.addColorStop(1, 'rgba(255,150,60,0)');
@@ -165,7 +167,7 @@ function makeScene(T, canvas, calm) {
   });
 
   var M = {
-    slat: new T.MeshStandardMaterial({ map: woodT, color: 0xb98a6a, roughness: .6, vertexColors: true })
+    slat: new T.MeshStandardMaterial({ map: poleT, color: 0xd8b98a, roughness: .62, vertexColors: true })
   };
 
   // ---------- one mesh out of many boxes ----------
@@ -204,9 +206,9 @@ function makeScene(T, canvas, calm) {
   // vp = the point straight ahead in the picture, f = focal length, both as a share of the picture's width / height.
   var DOOR = { w: 1.05, h: 2.66 };
   var SHOTS = {
-    wide: { url: 'img/hill.webp', w: 1400, h: 788, at: [0, 8.38, 28], vp: [877.5, 299], f: 879, fall: [1199, 76, 1177, 226, 17, 21], px: .5, py: .5 },
-    tall: { url: 'img/hill-tall.webp', w: 720, h: 1280, at: [0, 16.8, 30], vp: [361.5, 392], f: 759, fall: [637, 230, 620, 384, 11, 17], px: .5, py: .5 },
-    door: { url: 'img/door.webp', w: 1000, h: 1000, at: [0, 2.42, 18], vp: [500, 527], f: 941, fall: [853, 222, 838, 352, 12, 16] }
+    wide: { url: 'img/hill.webp', w: 1400, h: 788, at: [0, 9, 30.8], vp: [881, 299], f: 879, fall: [1205, 81, 1182, 225, 15, 19], px: .5, py: .5 },
+    tall: { url: 'img/hill-tall.webp', w: 720, h: 1280, at: [0, 18, 32.6], vp: [364, 392], f: 759, fall: [640, 227, 623, 373, 11, 15], px: .5, py: .5 },
+    door: { url: 'img/door.webp', w: 1000, h: 1000, at: [0, 2.33, 17.6], vp: [500.5, 527], f: 955, fy: 1035, fall: [852, 212, 838, 340, 13, 16] }
   };
   var OUT = { near: { value: 0 }, time: { value: 0 }, glass: { value: 1 }, dive: { value: 0 } }, shotA = null, texOf = {}, ready = {};
   function photo(k) {
@@ -227,7 +229,7 @@ function makeScene(T, canvas, calm) {
     }
     var t = new T.DataTexture(d, n, n); t.wrapS = t.wrapT = T.RepeatWrapping; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
   })();
-  function lens(k) { var s = SHOTS[k]; return { at: { value: V(s.at[0], s.at[1], s.at[2]) }, k: { value: new T.Vector4(s.f / s.w, s.f / s.h, s.vp[0] / s.w, s.vp[1] / s.h) }, fall: { value: new T.Vector4(s.fall[0] / s.w, s.fall[1] / s.h, s.fall[2] / s.w, s.fall[3] / s.h) }, wide: { value: new T.Vector2(s.fall[4] / s.w, s.fall[5] / s.w) } }; }
+  function lens(k) { var s = SHOTS[k]; return { at: { value: V(s.at[0], s.at[1], s.at[2]) }, k: { value: new T.Vector4(s.f / s.w, (s.fy || s.f) / s.h, s.vp[0] / s.w, s.vp[1] / s.h) }, fall: { value: new T.Vector4(s.fall[0] / s.w, s.fall[1] / s.h, s.fall[2] / s.w, s.fall[3] / s.h) }, wide: { value: new T.Vector2(s.fall[4] / s.w, s.fall[5] / s.w) } }; }
   var LA = lens('wide'), LB = lens('door'), U = { tA: { value: null }, tB: { value: photo('door') }, tN: { value: noiseT }, aAt: LA.at, aK: LA.k, aF: LA.fall, aW: LA.wide, bAt: LB.at, bK: LB.k, bF: LB.fall, bW: LB.wide, near: OUT.near, time: OUT.time, glass: OUT.glass };
   function useShot(k) { if (shotA === k) return; shotA = k; var l = lens(k); LA.at.value.copy(l.at.value); LA.k.value.copy(l.k.value); LA.fall.value.copy(l.fall.value); LA.wide.value.copy(l.wide.value); U.tA.value = photo(k); }
   var FRAG = [
@@ -243,10 +245,10 @@ function makeScene(T, canvas, calm) {
     '  float n = texture2D(tN, vec2((q.x - c) / hw * .22, s * .55 - time * .33)).g; run *= .8 + .5 * n; return mix(still, run, m); }',
     'void main() {',
     '  if (HOLE && abs(vW.x) < DW && vW.y < DH && vW.z > -.05 && vW.z < .05) discard;',
-    '  float wet = (vW.y < -.45 && abs(vW.x) < 2.72 && vW.z > 3.35) ? smoothstep(3.35, 4.2, vW.z) * smoothstep(2.72, 2.5, abs(vW.x)) : 0.; vec2 rip = vec2(0.);',
+    '  vec2 pond = pow(abs(vec2(vW.x / 3.5, (vW.z - 9.5) / 5.)), vec2(3.)); float wet = vW.y < -.45 ? smoothstep(.95, .6, pond.x + pond.y) : 0.; vec2 rip = vec2(0.);',
     '  if (wet > 0.) { vec2 p = vW.xz * vec2(.075, .05); rip = vec2(texture2D(tN, p + time * vec2(.011, .017)).g + texture2D(tN, p * 2.1 - time * vec2(.016, .009)).b - 1., texture2D(tN, p.yx + time * .013).b - .5) * vec2(.0055, .0035); }',
     '  vec2 a = seen(aAt, aK), b = seen(bAt, bK); vec2 e = min(b, 1. - b); float in2 = near * smoothstep(0., .09, min(e.x, e.y));',
-    '  vec3 c = vec3(0.); if (in2 < 1.) c = look(tA, clamp(a, .001, .999), aF, aW, wet, rip) * (1. - in2); if (in2 > 0.) c += look(tB, clamp(b, .001, .999), bF, bW, wet, rip) * in2;',
+    '  vec3 c = vec3(0.); if (in2 < 1.) c = look(tA, clamp(1. - abs(1. - abs(a)), .001, .999), aF, aW, wet, rip) * (1. - in2); if (in2 > 0.) c += look(tB, clamp(b, .001, .999), bF, bW, wet, rip) * in2;',
     '  gl_FragColor = vec4(c, 1.);',
     '  if (LEAF) { float x = abs(vW.x); bool bar = x < .12 || x > DW - .12 || vW.y < .14 || vW.y > DH - .13; if (!bar) gl_FragColor.a = glass; }',
     '  #include <colorspace_fragment>',
@@ -262,16 +264,20 @@ function makeScene(T, canvas, calm) {
     function flat(y, x0, x1, z0, z1) { quad([x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]); }
     function wallZ(z, x0, x1, y0, y1) { quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]); }
     function wallX(x, z0, z1, y0, y1) { quad([x, y0, z0], [x, y0, z1], [x, y1, z1], [x, y1, z0]); }
-    var house = [ // ground, floor slab, end walls, roof
-      [flat, [-.5, -90, 90, 60, 1.5]], [flat, [-.5, -90, -10.8, 1.5, -17]], [flat, [-.5, 11, 90, 1.5, -17]], [flat, [0, -10.8, 11, 1.5, 0]],
-      [wallZ, [1.5, -10.8, 11, -.5, 0]], [wallX, [-10.8, 1.5, -9.4, -.5, 0]], [wallX, [11, 1.5, -9.4, -.5, 0]], [wallX, [-9.9, 0, -9.4, 0, 4.1]],
-      [wallX, [10.05, 0, -9.4, 0, 4.1]], [flat, [4.1, -10.8, 11, 2.3, 0]], [wallZ, [2.3, -10.8, 11, 4.1, 4.6]], [wallX, [-10.8, 2.3, -9.4, 4.1, 4.6]],
-      [wallX, [11, 2.3, -9.4, 4.1, 4.6]], [flat, [4.6, -10.8, 11, 2.3, -9.4]]];
+    var house = [ // ground, floor slab, end walls
+      [flat, [-.5, -90, 90, 60, 1.7]], [flat, [-.5, -90, -12, 1.7, -17]], [flat, [-.5, 11.6, 90, 1.7, -17]], [flat, [0, -12, 11.6, 1.7, 0]],
+      [wallZ, [1.7, -12, 11.6, -.5, 0]], [wallX, [-12, 1.7, -9.4, -.5, 0]], [wallX, [11.6, 1.7, -9.4, -.5, 0]], [wallX, [-11.2, 0, -9.4, 0, 4.2]], [wallX, [11, 0, -9.4, 0, 4.2]]];
+    // the thatched roof, a slow wave: across it, height of the eave (z 1.8), of the ridge (z -4) and of the back
+    [[-13, 4.4, 5, 4.3], [-9.5, 4.8, 5.7, 4.5], [-5, 4.4, 5.1, 4.4], [-1.6, 3.9, 4.3, 4.3], [3, 3.9, 4.3, 4.3], [9.4, 4.6, 4.7, 4.4], [12, 4.3, 4.3, 4.2]].forEach(function (b, i, L) {
+      if (!i) return; var a = L[i - 1];
+      house.push([quad, [[a[0], a[1], 1.8], [b[0], b[1], 1.8], [b[0], b[2], -4], [a[0], a[2], -4]]], [quad, [[a[0], a[2], -4], [b[0], b[2], -4], [b[0], b[3], -9.4], [a[0], a[3], -9.4]]],
+        [quad, [[a[0], a[1] - .45, 1.8], [b[0], b[1] - .45, 1.8], [b[0], b[1], 1.8], [a[0], a[1], 1.8]]], [quad, [[a[0], a[1] - .45, 1.8], [b[0], b[1] - .45, 1.8], [b[0], b[1] - .3, 0], [a[0], a[1] - .3, 0]]]);
+    });
     function near() { house.forEach(function (q) { q[0].apply(null, q[1]); }); mesh(lit()); }
     var hills = [[-17, -.5], [-22, 5], [-32, 14], [-38, 18.5], [-67, 24], [-77, 33], [-102, 52], [-125, 95], [-125, 220]];
     hills.forEach(function (h, i) { if (i) { var g = hills[i - 1]; quad([-260, g[1], g[0]], [260, g[1], g[0]], [260, h[1], h[0]], [-260, h[1], h[0]]); } });
     function mesh(mat) { var g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(ix); var m = new T.Mesh(g, mat); m.frustumCulled = false; outside.add(m); p = []; ix = []; return m; }
-    var far = mesh(lit()); far.renderOrder = -3; near(); wallZ(0, -9.9, 10.05, 0, 4.1); mesh(lit(true));
+    var far = mesh(lit()); far.renderOrder = -3; near(); wallZ(0, -11.2, 11, 0, 4.4); mesh(lit(true));
     [-1, 1].forEach(function (s) {
       var g = new T.Group(), w = DOOR.w, geo = new T.PlaneGeometry(w, DOOR.h), at = geo.attributes.position, r = []; g.position.set(s * w, 0, 0);
       for (var i = 0; i < 4; i++) { var x = at.getX(i) - s * w / 2, y = at.getY(i) + DOOR.h / 2; at.setXYZ(i, x, y, 0); r.push(x + s * w, y, 0); }
@@ -300,30 +306,32 @@ function makeScene(T, canvas, calm) {
   var bayM = [], bayA = [], END = STEP * (BAYS / 2), room = new T.Group(), bare = /[?&]bare/.test(location.search); scene.add(room);
   function spotOn(a) { return new T.Matrix4().makeRotationY(-a).setPosition(Math.sin(a) * R, 0, CZ - Math.cos(a) * R); }
   (function () {
-    var w = new Boxes(), sl = new Boxes(), i, k, oak = [.62, .40, .21], deep = [.36, .21, .10];
+    var w = new Boxes(), sl = new Boxes(), i, k, clay = [.74, .48, .30], timber = [.42, .26, .14], deep = [.62, .39, .25], sand = [.80, .62, .44];
     function tint(from, c) { for (var j = from; j < w.c.length; j += 3) { w.c[j] *= c[0]; w.c[j + 1] *= c[1]; w.c[j + 2] *= c[2]; } }
     function box(c, m, x, y, z, a, b, d, l) { var n = w.c.length; w.add(m, x, y, z, a, b, d, l); tint(n, c); }
     for (i = 0; i < BAYS; i++) {
       var a = (i - (BAYS - 1) / 2) * STEP, m = spotOn(a); bayA.push(a); bayM.push(m);
-      box(oak, m, 0, .45, -.2, BW, .9, .44, .8);
-      box(oak, m, -.31, .47, .025, .6, .78, .02); box(oak, m, .31, .47, .025, .6, .78, .02);
-      [.9, 1.45, 2.0, 2.58].forEach(function (y) { box(oak, m, 0, y + .025, -.17, BW, .05, .36, 1.1); });
-      [-1, 1].forEach(function (s) { box(oak, m, s * (BW / 2 - .02), 1.76, -.17, .045, 1.72, .37, .95); });
-      box(oak, m, 0, 2.7, -.17, BW + .03, .18, .4);
-      ROWS.forEach(function (y) { box(deep, m, 0, y + .26, -.355, BW, .56, .02); box([1.6, 1.25, .8], m, 0, y + .488, -.03, BW - .1, .014, .02); });
-      box([.75, .72, .66], m, 0, 2.92, -.42, BW + .32, .3, .06);                                  // wall, then a band of windows to the hills
-      box([.42, .62, .55], m, 0, 3.5, -.45, BW + .32, .9, .02); box([.08, .08, .09], m, -BW / 2 - .06, 3.5, -.4, .05, .9, .07);
-      box([.75, .72, .66], m, 0, 4.06, -.42, BW + .32, .26, .06);
+      box(clay, m, 0, .15, -.2, BW + .02, .3, .46, .9);                                                     // the earth bench the shelves stand on
+      [-.025, .745, 1.515, 2.285].forEach(function (y) { box(timber, m, 0, y + .35, -.2, BW, .05, .42, 1.1); });
+      [-1, 1].forEach(function (s) { box(clay, m, s * (BW / 2 - .02), 1.48, -.2, .05, 2.36, .43, .95); });
+      box(clay, m, 0, 2.75, -.19, BW + .03, .19, .46);
+      ROWS.forEach(function (y) {
+        box(deep, m, 0, y + CELL / 2, -.405, BW, CELL, .02); box(timber, m, 0, y + CELL - SIGN / 2, 0, BW - .05, SIGN, .02, .8); // the board the list's name is on
+        box([1.6, 1.25, .8], m, 0, y + CELL - SIGN - .008, -.03, BW - .1, .014, .02);
+      });
+      box(sand, m, 0, 2.95, -.42, BW + .32, .26, .06);                                 // wall, then a band of windows to the hills
+      box([.42, .62, .55], m, 0, 3.5, -.45, BW + .32, .9, .02); box(timber, m, -BW / 2 - .06, 3.5, -.4, .07, .9, .07, .7);
+      box(sand, m, 0, 4.06, -.42, BW + .32, .26, .06);
     }
-    // past the last shelves: the dark timber slats of the building
+    // past the last shelves: a screen of bamboo poles
     [-1, 1].forEach(function (s) { for (k = 0; k < 30; k++) { var m2 = spotOn(s * (END + .012 + k * .034)); sl.add(m2, 0, 2.1, -.12, .07, 4.2, .12, .55 + (k % 3) * .08); } for (k = 0; k < 4; k++) sl.add(spotOn(s * (END + .13 + k * .27)), 0, 2.1, -.3, 1.05, 4.2, .05, .16); });
-    for (k = 0; k < 28; k++) box([.6, .4, .22], null, -5.4 + k * .4, 4.2, -4.6, .385, .04, 9.6, .8 + (k % 3) * .1);
+    for (k = 0; k < 28; k++) box([.78, .62, .36], null, -5.4 + k * .4, 4.2, -4.6, .385, .04, 9.6, .8 + (k % 3) * .1);
     box([.3, .2, .12], null, 0, 4.24, -4.6, 11.4, .03, 9.6);
-    box([.62, .5, .38], null, 0, -.02, -4.6, 11.4, .04, 9.4);
-    var mat = bare ? new T.MeshBasicMaterial({ vertexColors: true }) : new T.ShaderMaterial({ toneMapped: false, uniforms: { t: { value: roomPic() }, at: { value: V(ROOM.at[0], ROOM.at[1], ROOM.at[2]) }, k: { value: new T.Vector2(ROOM.fx, ROOM.fy) } },
+    box([.60, .38, .25], null, 0, -.02, -4.6, 11.4, .04, 9.4);
+    var mat = bare ? new T.MeshBasicMaterial({ vertexColors: true }) : new T.ShaderMaterial({ toneMapped: false, uniforms: { t: { value: roomPic() }, tN: { value: noiseT }, at: { value: V(ROOM.at[0], ROOM.at[1], ROOM.at[2]) }, k: { value: new T.Vector2(ROOM.fx, ROOM.fy) } },
       vertexShader: 'varying vec3 vW; void main() { vW = (modelMatrix * vec4(position, 1.)).xyz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-      fragmentShader: 'varying vec3 vW; uniform sampler2D t; uniform vec3 at; uniform vec2 k; void main() { float d = max(at.z - vW.z, .05); vec2 q = vec2(.5 + k.x * (vW.x - at.x) / d, .5 + k.y * (vW.y - at.y) / d); gl_FragColor = vec4(texture2D(t, clamp(q, .002, .998)).rgb, 1.);\n#include <colorspace_fragment>\n}' });
-    w.mesh(mat, room); sl.mesh(bare ? new T.MeshBasicMaterial({ color: 0x4a2c1a, vertexColors: true }) : M.slat, room);
+      fragmentShader: 'varying vec3 vW; uniform sampler2D t, tN; uniform vec3 at; uniform vec2 k; void main() { if (cameraPosition.z > 6.5 && vW.y > 3.6) discard; float d = max(at.z - vW.z, .05); vec2 q = vec2(.5 + k.x * (vW.x - at.x) / d, .5 + k.y * (vW.y - at.y) / d); vec3 c = texture2D(t, clamp(q, .002, .998)).rgb; vec2 p = vec2(vW.x + vW.z * .7, vW.y + vW.z * .3) * 2.1; float n = texture2D(tN, p).g * .45 + texture2D(tN, p * 3.3).b * .55; c *= 1. + (n - .5) * .34 * smoothstep(4.4, 1.6, distance(vW, cameraPosition)); gl_FragColor = vec4(c, 1.);\n#include <colorspace_fragment>\n}' });
+    w.mesh(mat, room); sl.mesh(bare ? new T.MeshBasicMaterial({ color: 0xb08a4c, vertexColors: true }) : M.slat, room);
   })();
   function roomPic() {
     var t = new T.TextureLoader(); ready.room = new Promise(function (ok, no) { texOf.room = t.load(ROOM.url, function (x) { gl.initTexture(x); ok(); }, undefined, no); });
@@ -349,8 +357,14 @@ function makeScene(T, canvas, calm) {
   })();
 
   // ---------- books ----------
-  var INKS = [['#234a36', '#f1e8d3'], ['#1f4e58', '#f1e8d3'], ['#ece4d0', '#24402f'], ['#76876a', '#101c10'], ['#a98a55', '#1d1509'], ['#80443a', '#f6e9d6'], ['#263a55', '#f1e8d3'], ['#d6c4a0', '#33220f'], ['#5a3444', '#f3e5da'], ['#3a3f3d', '#ece4d0']];
-  var B = [], byId = {}, group = null, mesh = null, sig = '';
+  // every list has its own colour, on its boards and on its books, and a plain Bangla name
+  var LISTS = { 'HG 01': ['#6d3b5e', 'মন ও জীবনের মানে'], 'HG 02': ['#1f4f7d', 'শিক্ষা ও গবেষণা'], 'HG 03': ['#ad4a2c', 'পরিবার ও সমাজ'], 'HG 04': ['#17705f', 'স্বাস্থ্য ও সুস্থতা'], 'HG 05': ['#4a7020', 'কৃষি ও খাদ্য'], 'HG 06': ['#1c5b3a', 'পরিবেশ ও প্রকৃতি'],
+    'HG 07': ['#8a5a0c', 'নৈতিক অর্থনীতি'], 'HG 08': ['#9a2f4c', 'সচেতন মিডিয়া'], 'HG 09': ['#5a4a8c', 'জীবনযাপন ও শালীনতা'], 'HG 10': ['#0f6374', 'সবার জন্য প্রযুক্তি'], 'HG 11': ['#8b2a22', 'মানবতার সুরক্ষা'], General: ['#5c4532', 'সাধারণ বই'], other: ['#46525c', 'অন্যান্য বই'] };
+  function deepen(t) { return new T.Color(t, t, t); }
+  function listOf(g) { var k = /^HG\s*(\d+)/.exec(g), n = k ? 'HG ' + ('0' + k[1]).slice(-2) : /^General/.test(g) ? 'General' : /^Not yet/.test(g) ? 'other' : ''; var L = LISTS[n]; return { ink: L ? L[0] : '#46525c', bn: L ? L[1] : g, en: k ? g.replace(/\s+-\s+/, '  ') : '' }; }
+  function mix(a, b, k) { return '#' + [1, 3, 5].map(function (i) { return ('0' + Math.round(parseInt(a.substr(i, 2), 16) * (1 - k) + parseInt(b.substr(i, 2), 16) * k).toString(16)).slice(-2); }).join(''); }
+  function inks(c, i) { return i === 0 ? [c, '#fff6e2'] : i === 1 ? [mix(c, '#f7ecd4', .82), mix(c, '#120c06', .55)] : [mix(c, '#140d08', .34), '#fbeed2']; }
+  var B = [], byId = {}, piles = [], secs = {}, group = null, mesh = null, sig = '';
   function hash(s) { var h = 7; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
   function wrap(g, text, max) {
     var out = [], line = ''; text.split(/\s+/).forEach(function (w) { var t = line ? line + ' ' + w : w; if (line && g.measureText(t).width > max) { out.push(line); line = w; } else line = t; }); out.push(line); return out;
@@ -364,86 +378,101 @@ function makeScene(T, canvas, calm) {
     var s = sizes[sizes.length - 1], n = Math.max(1, Math.floor(h / (s * lead))); L = L.slice(0, n); L[n - 1] = L[n - 1].replace(/\s*\S*$/, '') + '…'; return { L: L, s: s };
   }
   function short(t) { var a = t.split(/[:(]/)[0].trim(); return a.length > 3 ? a : t; }
-  function spine(g, b, x, y, w, h) {
-    var c = b.ink, k = w / 144;
+  function spine(g, b, x, y, w, h) { // the book lies flat, so its name reads straight
+    var c = b.ink, k = h / 100;
     g.save(); g.translate(x, y); g.beginPath(); g.rect(0, 0, w, h); g.clip();
     g.fillStyle = c[0]; g.fillRect(0, 0, w, h);
-    var r = g.createLinearGradient(0, 0, w, 0); r.addColorStop(0, 'rgba(0,0,0,.35)'); r.addColorStop(.18, 'rgba(255,255,255,.1)'); r.addColorStop(.75, 'rgba(0,0,0,0)'); r.addColorStop(1, 'rgba(0,0,0,.35)'); g.fillStyle = r; g.fillRect(0, 0, w, h);
-    g.fillStyle = c[1]; g.globalAlpha = .75;
-    if (b.h % 3 === 0) { g.fillRect(0, 20 * k, w, 3 * k); g.fillRect(0, h - 24 * k, w, 3 * k); } else if (b.h % 3 === 1) { g.fillRect(0, 14 * k, w, 9 * k); g.fillRect(0, h - 23 * k, w, 9 * k); } else { g.beginPath(); g.arc(w / 2, h - 22 * k, 8 * k, 0, 7); g.fill(); }
-    g.globalAlpha = 1; g.translate(w / 2, h / 2 - 2 * k); g.rotate(Math.PI / 2); g.textAlign = 'center'; g.textBaseline = 'middle';
-    var f = fit(g, short(b.t), '600 $px "Anek Bangla", sans-serif', h - 74 * k, w * .82, [54, 48, 42, 37, 32, 28, 25].map(function (s) { return Math.round(s * k); }), 1.06);
-    f.L.forEach(function (l, i) { g.fillText(l, 0, (i - (f.L.length - 1) / 2) * f.s * 1.06 + f.s * .06); });
+    var r = g.createLinearGradient(0, 0, 0, h); r.addColorStop(0, 'rgba(255,255,255,.2)'); r.addColorStop(.22, 'rgba(255,255,255,.04)'); r.addColorStop(.75, 'rgba(0,0,0,0)'); r.addColorStop(1, 'rgba(0,0,0,.34)'); g.fillStyle = r; g.fillRect(0, 0, w, h);
+    g.fillStyle = c[1]; g.globalAlpha = .7; var e = 13 * k, t = b.h % 2 ? 3 * k : 6 * k; g.fillRect(e, 0, t, h); g.fillRect(w - e - t, 0, t, h);
+    g.globalAlpha = 1; g.textAlign = 'center'; g.textBaseline = 'middle';
+    var f = fit(g, short(b.t), '700 $px "Anek Bangla", sans-serif', w - 58 * k, h * .92, [58, 52, 47, 43, 40, 37, 34, 31, 28, 25].map(function (s) { return Math.round(s * k); }), 1.02);
+    f.L.forEach(function (l, i) { g.fillText(l, w / 2, h / 2 + (i - (f.L.length - 1) / 2) * f.s * 1.02 + f.s * .07); });
     g.restore();
+  }
+  // books lie on each other: when one leaves, those above it come down, when it returns they make room
+  function settle(now) {
+    piles.forEach(function (p) { var y = p.y; for (var i = p.L.length - 1; i >= 0; i--) { var b = p.L[i]; b.to = y + b.th / 2; if (b.slot) y += b.th + .0015; if (now) b.y = b.to; } });
+  }
+  // which lists go in which bay: a list never leaves its bay, and the fullest lists get the extra shelves
+  function plan(names, by) {
+    var share = names.map(function () { return 1; });
+    function pack(sh) {
+      var left = [], at = [], i; for (i = 0; i < BAYS; i++) left.push(ROWS.length);
+      var ord = sh.map(function (n, i) { return i; }).sort(function (a, b) { return sh[b] - sh[a] || a - b; });
+      return ord.every(function (i) { for (var j = 0; j < BAYS; j++) if (left[j] >= sh[i]) { left[j] -= sh[i]; at[i] = j; return true; } return false; }) ? at : null;
+    }
+    var at = pack(share), full = {};
+    for (;;) { var best = -1; names.forEach(function (n, i) { var v = by[n].length / share[i]; if (!full[i] && share[i] < ROWS.length && v > 4 && (best < 0 || v > by[names[best]].length / share[best])) best = i; }); if (best < 0) break; share[best]++; var p = pack(share); if (p) at = p; else { share[best]--; full[best] = 1; } }
+    var bays = []; names.forEach(function (n, i) { (bays[at[i]] = bays[at[i]] || []).push(i); });
+    bays = bays.filter(Boolean).sort(function (a, b) { return a[0] - b[0]; }); var out = [], skip = Math.floor((BAYS - bays.length) / 2);
+    bays.forEach(function (b, j) { var row = 0; b.forEach(function (i) { var L = by[names[i]], n = share[i]; for (var q = 0; q < n; q++) out.push({ g: names[i], bay: j + skip, row: row++, L: L.slice(Math.round(q * L.length / n), Math.round((q + 1) * L.length / n)) }); }); });
+    return out;
   }
   function setBooks(list) {
     var s = list.map(function (b) { return b.id + b.t + b.g; }).join('|');
-    if (s === sig) { list.forEach(function (b) { if (byId[b.id]) byId[b.id].here = b.free > 0; }); redraw(); return; }
-    sig = s; if (group) { scene.remove(group); mesh.geometry.dispose(); mesh.material.map.dispose(); }
-    group = new T.Group(); scene.add(group); B = []; byId = {};
+    if (s === sig) { list.forEach(function (b) { var o = byId[b.id]; if (o) { o.here = b.free > 0; if (!o.held) o.slot = o.here; } }); settle(); redraw(); return; }
+    sig = s; if (group) { scene.remove(group); mesh.geometry.dispose(); mesh.material.forEach(function (m) { m.map.dispose(); m.dispose(); }); }
+    group = new T.Group(); scene.add(group); B = []; byId = {}; piles = [];
     var by = {}, names = []; list.forEach(function (b) { if (!by[b.g]) { by[b.g] = []; names.push(b.g); } by[b.g].push(b); });
     names.sort(function (a, b) { var x = /^HG/.test(a), y = /^HG/.test(b); return x === y ? (a < b ? -1 : 1) : x ? -1 : 1; });
-    // every list gets its own shelves; the fullest lists get the extra ones
-    var total = BAYS * ROWS.length, most = 14, need = function () { return names.reduce(function (n, k) { return n + Math.ceil(by[k].length / most); }, 0); };
-    while (need() > total && most < 60) most++;
-    var share = names.map(function (k) { return Math.ceil(by[k].length / most); }), used = need();
-    while (used < total && names.length) { var best = 0; share.forEach(function (n, i) { if (by[names[i]].length / n > by[names[best]].length / share[best]) best = i; }); if (by[names[best]].length / share[best] <= 3) break; share[best]++; used++; }
-    var slots = []; names.forEach(function (k, i) { var L = by[k], n = share[i]; for (var j = 0; j < n; j++) slots.push({ g: k, L: L.slice(Math.round(j * L.length / n), Math.round((j + 1) * L.length / n)) }); });
+    while (names.length > BAYS * ROWS.length) { var few = names.pop(), into = names[names.length - 1]; by[into] = by[into].concat(by[few]); } // more lists than shelves: the last ones share
+    var slots = plan(names, by); secs = {}; slots.forEach(function (l) { var a = listOf(l.g), o = secs[l.g] = secs[l.g] || { name: a.bn, ink: a.ink, bay: l.bay, ys: [] }; o.ys.push(ROWS[l.row] + CELL / 2); });
 
-    var count = list.length + 1, cw = 144, ch = 400, cols = Math.floor(2048 / cw);
-    while (Math.ceil(count / cols) * ch > 4096) { cw = Math.floor(cw * .9); ch = Math.floor(ch * .9); cols = Math.floor(2048 / cw); }
-    var cv = document.createElement('canvas'); cv.width = 2048; cv.height = 4096; var g = cv.getContext('2d');
-    var pages = count - 1, px = (pages % cols) * cw, py = Math.floor(pages / cols) * ch;
-    g.fillStyle = '#e9ddc0'; g.fillRect(px, py, cw, ch); g.fillStyle = 'rgba(120,95,55,.35)'; for (var q = 0; q < cw; q += 5) g.fillRect(px + q, py, 1.5, ch);
-    var labels = [];
-    slots.forEach(function (sl, si) {
-      if (si >= total) return;
-      var bay = Math.floor(si / ROWS.length), y = ROWS[si % ROWS.length], room = BW - .13, n = sl.L.length || 1;
-      var th = Math.min(.165, room / n), sum = 0, T1 = sl.L.map(function (b) { var t = th * (.86 + (hash(b.id) % 29) / 100); sum += t; return t; }), k = Math.min(1, room / sum), x = -room / 2 + (room - sum * k) * (si % 2 ? .06 : .02);
-      sl.L.forEach(function (b, i) {
-        var h = hash(b.id + b.t), t = T1[i] * k, tallB = BH * (.86 + (h % 15) / 100), o = { id: b.id, t: b.t, a: b.a, g: b.g, h: h, here: b.free > 0, pull: 0, aim: 0, bay: bay, th: t, hh: tallB, i: B.length };
-        o.ink = INKS[(names.indexOf(b.g) * 3 + h % 3) % INKS.length];
-        o.x = x + t / 2; o.y = y + tallB / 2; x += t; o.cx = (o.i % cols) * cw; o.cy = Math.floor(o.i / cols) * ch;
-        spine(g, o, o.cx, o.cy, cw, ch); B.push(o); byId[b.id] = o;
+    // the names are painted large, on as many sheets as they need, so they stay sharp close up
+    var small = Math.min(innerWidth, innerHeight) < 700, cols = !small && (window.devicePixelRatio || 1) > 1.6 ? 2 : 3, cw = Math.floor(2040 / cols), ch = Math.ceil(cw * .27), per = cols * Math.floor(2040 / ch), pages = [];
+    function page(i) { if (!pages[i]) { var c = document.createElement('canvas'); c.width = c.height = 2048; pages[i] = c.getContext('2d'); pages[i].fillStyle = '#fff'; pages[i].fillRect(2040, 2040, 8, 8); } return pages[i]; }
+    slots.forEach(function (sl) {
+      var n = sl.L.length, two = n > 4, deep = two ? Math.ceil(n / 2) : n, th = Math.min(.122, (CELL - SIGN - .03) / Math.max(1, deep)), c = listOf(sl.g).ink, y = ROWS[sl.row];
+      [0, 1].forEach(function (k) {
+        var L = two ? (k ? sl.L.slice(deep) : sl.L.slice(0, deep)) : k ? [] : sl.L; if (!L.length) return; var pile = { y: y, L: [] }; piles.push(pile);
+        L.forEach(function (b, j) {
+          var h = hash(b.id + b.t), len = BH * (.9 + (h % 11) / 100), o = { id: b.id, t: b.t, a: b.a, g: b.g, h: h, here: b.free > 0, slot: b.free > 0, pull: 0, aim: 0, bay: sl.bay, th: th * (.93 + (h % 8) / 100), hh: len, i: B.length, y: 0, to: 0 };
+          o.ink = inks(c, (j + k) % 3); o.x = (two ? (k ? .288 : -.288) : 0) + ((h >> 4) % 7 - 3) * .004; o.page = Math.floor(o.i / per); var q = o.i % per; o.cx = (q % cols) * cw; o.cy = Math.floor(q / cols) * ch; o.ch = Math.min(ch - 2, cw * o.th / len);
+          spine(page(o.page), o, o.cx, o.cy, cw - 2, o.ch); B.push(o); byId[b.id] = o; pile.L.push(o);
+        });
       });
-      labels.push([bay, y, sl.g]);
     });
-    var tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = gl.capabilities.getMaxAnisotropy();
+    settle(true);
 
-    var P = [], N = [], U = [], C = [], I = [], dirs = [V(1, 0, 0), V(-1, 0, 0), V(0, 1, 0), V(0, -1, 0), V(0, 0, 1), V(0, 0, -1)];
+    var P = [], N = [], U = [], C = [], I = [], dirs = [V(1, 0, 0), V(-1, 0, 0), V(0, 1, 0), V(0, -1, 0), V(0, 0, 1), V(0, 0, -1)], geo = new T.BufferGeometry();
     B.forEach(function (b) {
+      var cover = new T.Color(b.ink[0]);
       FACES.forEach(function (f, fi) {
-        var at = P.length / 3, nn = dirs[fi].clone().transformDirection(bayM[b.bay]), u0, v0, u1, v1, e = 3;
-        if (fi === 4) { u0 = b.cx; u1 = b.cx + cw; v0 = b.cy + ch; v1 = b.cy; } else if (fi < 2) { u0 = b.cx + e; u1 = b.cx + e + 2; v0 = b.cy + ch * .16; v1 = b.cy + ch * .14; } else { u0 = px + 4; u1 = px + cw - 4; v0 = py + ch - 9; v1 = py + 9; }
+        var at = P.length / 3, nn = dirs[fi].clone().transformDirection(bayM[b.bay]), front = fi === 4, w = 2044 / 2048, c = front ? [1, 1, 1] : fi === 2 || fi === 3 ? [cover.r, cover.g, cover.b] : [.78, .70, .54];
         [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (q) {
-          P.push(0, 0, 0); N.push(nn.x, nn.y, nn.z); U.push((q[0] < 0 ? u0 : u1) / 2048, 1 - (q[1] < 0 ? v0 : v1) / 4096);
-          var up = f[1][1] * q[0] + f[2][1] * q[1] + f[0][1], z = f[0][2] + f[1][2] * q[0] + f[2][2] * q[1], l = (up > 0 ? 1.12 : .72) * (z > 0 ? 1 : .3); C.push(l, l * .97, l * .9);
+          P.push(0, 0, 0); N.push(nn.x, nn.y, nn.z);
+          if (front) U.push((q[0] < 0 ? b.cx : b.cx + cw - 2) / 2048, 1 - (q[1] < 0 ? b.cy + b.ch : b.cy) / 2048); else U.push(w, 1 - w);
+          var z = f[0][2] + f[1][2] * q[0] + f[2][2] * q[1], l = z > 0 ? 1 : .35; C.push(c[0] * l, c[1] * l, c[2] * l);
         });
         I.push(at, at + 1, at + 2, at, at + 2, at + 3);
       });
     });
-    var geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(P, 3)); geo.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); geo.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); geo.setAttribute('color', new T.Float32BufferAttribute(C, 3)); geo.setIndex(I);
+    geo.setAttribute('position', new T.Float32BufferAttribute(P, 3)); geo.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); geo.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); geo.setAttribute('color', new T.Float32BufferAttribute(C, 3)); geo.setIndex(I);
     geo.boundingSphere = new T.Sphere(V(0, 1.6, CZ), 7);
-    mesh = new T.Mesh(geo, new T.MeshStandardMaterial({ map: tex, roughness: .62, vertexColors: true })); group.add(mesh);
+    mesh = new T.Mesh(geo, pages.map(function (g, i) { geo.addGroup(i * per * 36, Math.min(per, B.length - i * per) * 36, i); var t = tx(g.canvas); return new T.MeshStandardMaterial({ map: t, color: deepen(.78), roughness: .85, envMapIntensity: .5, vertexColors: true, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .1 }); })); group.add(mesh);
 
-
-    // brass plates with the list's name
-    var lc = document.createElement('canvas'); lc.width = 1024; lc.height = 1024; var lg = lc.getContext('2d'); lg.textAlign = 'center'; lg.textBaseline = 'middle';
-    var lt = new T.CanvasTexture(lc); lt.colorSpace = T.SRGBColorSpace; lt.anisotropy = 8; var lm = new T.MeshStandardMaterial({ map: lt, metalness: .35, roughness: .45 });
-    labels.forEach(function (l, i) {
-      var cx = (i % 2) * 512, cy = Math.floor(i / 2) * 64, name = /^HG/.test(l[2]) ? l[2].replace(' - ', '  ') : /^General/.test(l[2]) ? 'General' : 'অন্যান্য বই';
-      if (cy >= 1024) return;
-      lg.fillStyle = '#c99a48'; lg.fillRect(cx, cy, 512, 64); lg.fillStyle = '#23170a'; var f = fit(lg, name, '600 $px "Anek Bangla", sans-serif', 480, 60, [34, 30, 26, 23, 20], 1); lg.fillText(f.L[0], cx + 256, cy + 35);
-      var pg = new T.PlaneGeometry(.52, .042), uv = pg.attributes.uv; for (var k = 0; k < 4; k++) uv.setXY(k, (cx + uv.getX(k) * 512) / 1024, 1 - (cy + (1 - uv.getY(k)) * 64) / 1024);
-      var m = new T.Mesh(pg, lm); m.applyMatrix4(new T.Matrix4().multiplyMatrices(bayM[l[0]], new T.Matrix4().makeTranslation(0, l[1] - .024, .014))); group.add(m);
+    // the big boards: Bangla name first, the list's own name under it
+    var lc = document.createElement('canvas'); lc.width = lc.height = 2048; var lg = lc.getContext('2d'), sw = 1024, sh = 170; lg.textAlign = 'center'; lg.textBaseline = 'middle';
+    slots.forEach(function (l, i) {
+      var cx = (i % 2) * sw, cy = Math.floor(i / 2) * sh, a = listOf(l.g); if (cy + sh > 2048) return;
+      lg.save(); lg.beginPath(); lg.rect(cx, cy, sw, sh); lg.clip(); lg.fillStyle = a.ink; lg.fillRect(cx, cy, sw, sh); lg.strokeStyle = '#ffedc8'; lg.globalAlpha = .55; lg.lineWidth = 3; lg.strokeRect(cx + 9, cy + 9, sw - 18, sh - 18); lg.globalAlpha = 1; lg.fillStyle = '#fff8e6';
+      var f = fit(lg, a.bn, '700 $px "Anek Bangla", sans-serif', sw - 60, 130, [88, 84, 78, 72, 64, 54], 1); lg.fillText(f.L[0], cx + sw / 2, cy + (a.en ? 76 : 98));
+      if (a.en) { lg.fillStyle = '#ffedc8'; f = fit(lg, a.en, '600 $px "Anek Bangla", sans-serif', sw - 60, 44, [34, 30, 26], 1); lg.fillText(f.L[0], cx + sw / 2, cy + 144); }
+      lg.restore();
+    });
+    var lt = tx(lc), lm = new T.MeshStandardMaterial({ map: lt, color: deepen(.45), roughness: .9, envMapIntensity: .4, emissive: 0xffffff, emissiveMap: lt, emissiveIntensity: .42 });
+    slots.forEach(function (l, i) {
+      var pg = new T.PlaneGeometry(BW - .07, SIGN - .015), uv = pg.attributes.uv; for (var k = 0; k < 4; k++) uv.setXY(k, ((i % 2) * sw + uv.getX(k) * sw) / 2048, 1 - (Math.floor(i / 2) * sh + (1 - uv.getY(k)) * sh) / 2048);
+      var m = new T.Mesh(pg, lm); m.applyMatrix4(new T.Matrix4().multiplyMatrices(bayM[l.bay], new T.Matrix4().makeTranslation(0, ROWS[l.row] + CELL - SIGN / 2, .014))); group.add(m);
     });
     redraw();
   }
   var tmp = new T.Vector3();
-  function place(b) { // writes one book's 24 corners
+  function place(b) { // writes one book's 24 corners: x is its length, y its thickness
+    stamp++;
     var a = mesh.geometry.attributes.position, k = b.i * 24, on = b.here && !b.held ? 1 : 0, m = bayM[b.bay];
     FACES.forEach(function (f) { [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (q) {
-      tmp.set(b.x + on * b.th * .492 * (f[0][0] + f[1][0] * q[0] + f[2][0] * q[1]), b.y + on * b.hh / 2 * (f[0][1] + f[1][1] * q[0] + f[2][1] * q[1]), -.02 - BD / 2 + b.pull + on * BD / 2 * (f[0][2] + f[1][2] * q[0] + f[2][2] * q[1])).applyMatrix4(m);
+      tmp.set(b.x + on * b.hh / 2 * (f[0][0] + f[1][0] * q[0] + f[2][0] * q[1]), b.y + on * b.th / 2 * (f[0][1] + f[1][1] * q[0] + f[2][1] * q[1]), -.02 - BD / 2 + b.pull + on * BD / 2 * (f[0][2] + f[1][2] * q[0] + f[2][2] * q[1])).applyMatrix4(m);
       a.setXYZ(k++, tmp.x, tmp.y, tmp.z);
     }); });
     a.needsUpdate = true;
@@ -472,25 +501,26 @@ function makeScene(T, canvas, calm) {
   function tx(c) { var t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = gl.capabilities.getMaxAnisotropy(); return t; }
   function takeHero(b, ghost) {
     dropHero();
-    var sp = document.createElement('canvas'); sp.width = 216; sp.height = 600; spine(sp.getContext('2d'), b, 0, 0, 216, 600);
+    var sp = document.createElement('canvas'); sp.width = 216; sp.height = 600; var sg = sp.getContext('2d'); sg.translate(216, 0); sg.rotate(Math.PI / 2); spine(sg, b, 0, 0, 600, 216);
     var side = function (t, c) { return new T.MeshStandardMaterial({ map: t || null, color: c || 0x8c8478, roughness: .8, envMapIntensity: .12, emissive: 0xffffff, emissiveMap: t || null, emissiveIntensity: t ? .5 : 0, transparent: !!ghost, opacity: ghost ? .8 : 1 }); };
-    var paper = side(null, 0xe9ddc0), cov = side(tx(coverArt(b))), th = Math.max(.05, Math.min(b.th, .09));
+    var paper = side(null, 0xe9ddc0), cov = side(tx(coverArt(b))), th = Math.max(.065, Math.min(b.th, .11));
     var m = new T.Mesh(new T.BoxGeometry(th, BH, BD), [cov, side(null, b.ink[0]), paper, paper, side(tx(sp)), paper]);
     m.scale.set(b.th / th, b.hh / BH, 1); scene.add(m); m.renderOrder = 5;
-    hero = { m: m, b: b, th: th, pull: 0, k: 0, c: { sx: .5, sy: .5, h: .5, ry: 0, rx: 0, rz: 0 }, sc: 0 }; b.held = true; b.pull = 0; if (mesh) place(b); return hero;
+    hero = { m: m, b: b, th: th, pull: 0, k: 0, c: { sx: .5, sy: .5, h: .5, ry: 0, rx: 0, rz: 0 }, sc: 0 }; b.held = true; b.pull = 0; b.slot = false; if (mesh) place(b); return hero;
   }
   function dropHero() {
     if (!hero) return; scene.remove(hero.m); hero.m.geometry.dispose(); hero.m.material.forEach(function (x) { if (x.map) x.map.dispose(); x.dispose(); });
-    hero.b.held = false; if (mesh) place(hero.b); hero = null;
+    hero.b.held = false; hero.b.slot = hero.b.here; settle(); if (mesh) place(hero.b); hero = null;
   }
   var qa = new T.Quaternion(), qb = new T.Quaternion(), va = V(0, 0, 0), vb = V(0, 0, 0), eu = new T.Euler();
+  var FLAT = new T.Quaternion().setFromAxisAngle(V(0, 0, 1), Math.PI / 2);
   function camSpot(c, out) { // screen place (0..1) and height (share of the screen) to a point in front of the camera
     var f = Math.tan(cam.fov * Math.PI / 360), D = BH / (2 * f * c.h), x = (c.sx + off.x) * 2 - 1, y = 1 - (c.sy + off.y) * 2; // measured on the front cover
     return out.set(x * f * cam.aspect * D, y * f * D, -D - hero.th / 2);
   }
   function poseHero() {
     if (!hero) return; var b = hero.b, m = bayM[b.bay];
-    va.set(b.x, b.y, -.02 - BD / 2 + hero.pull * .42).applyMatrix4(m); qa.setFromRotationMatrix(m);
+    va.set(b.x, b.y, -.02 - BD / 2 + hero.pull * .52).applyMatrix4(m); qa.setFromRotationMatrix(m).multiply(FLAT); // on the shelf it lies on its back cover
     camSpot(hero.c, vb).applyMatrix4(cam.matrixWorld);
     eu.set(hero.c.rx, hero.c.ry - Math.PI / 2, hero.c.rz, 'XYZ'); qb.setFromEuler(eu).premultiply(cam.quaternion);
     var k = hero.k; hero.m.position.lerpVectors(va, vb, k); hero.m.position.y += Math.sin(k * Math.PI) * .12; hero.m.quaternion.slerpQuaternions(qa, qb, k);
@@ -511,25 +541,25 @@ function makeScene(T, canvas, calm) {
   function to(obj, goal, sec, ease) { var from = {}; Object.keys(goal).forEach(function (k) { from[k] = obj[k]; }); return run(sec, function (t) { Object.keys(goal).forEach(function (k) { obj[k] = from[k] + (goal[k] - from[k]) * t; }); }, ease); }
   function wait(s) { return run(s, function () {}); }
 
-  var off = { x: 0, y: 0 }, inside = 0, near = 0, nearAim = 0, shotFov = 45, view = { a: 0, d: 5.6, y: 1.62 }, aim = { a: 0, d: 5.6, y: 1.62 }, open = 0, sway = { x: 0, y: 0, tx: 0, ty: 0 }, free = false, intro = 1;
-  function rest() { return tall ? 4.6 : 6.1; }
+  var off = { x: 0, y: 0 }, inside = 0, near = 0, nearAim = 0, shotFov = 45, view = { a: 0, d: 5.6, y: EYE }, aim = { a: 0, d: 5.6, y: EYE }, open = 0, sway = { x: 0, y: 0, tx: 0, ty: 0 }, free = false, intro = 1;
+  function rest() { return tall ? 5.2 : 7; }
   // outside, the camera stands exactly where the photograph was taken, and the picture covers the screen
   function outOff() {
     var S = SHOTS[tall ? 'tall' : 'wide'], k = Math.max(W / S.w, H / S.h) * (1.045 + intro * .12), x = (W - S.w * k) * (W / H < 1.35 && !tall ? .82 : S.px) + S.vp[0] * k, y = (H - S.h * k) * S.py + S.vp[1] * k;
     shotFov = Math.atan(H / 2 / (S.f * k)) * 360 / Math.PI; return { x: .5 - x / W, y: .5 - y / H };
   }
-  function roomFov() { return tall ? 56 : W / H < 1.2 ? 52 : 44; }
+  function roomFov() { return tall ? 56 : Math.max(34, Math.min(56, Math.atan(.735 * H / W) * 360 / Math.PI)); } // on a wide screen every shelf is in view at once
   var pB = V(0, 0, 0), lB = V(0, 0, 0), pA = V(0, 0, 0), path = null, pathFor = '';
   function ramp(a, b, x) { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
   function moveCam(dt) {
     var k = calm ? 1 : 1 - Math.exp(-dt * 6);
     ['a', 'd', 'y'].forEach(function (p) { view[p] += (aim[p] - view[p]) * k; }); near += (nearAim - near) * k; sway.x += (sway.tx - sway.x) * k * .4; sway.y += (sway.ty - sway.y) * k * .4;
     // inside: always square to the shelf in front, at a distance of d
-    var s = Math.sin(view.a), c = Math.cos(view.a), r = R - view.d; pB.set(s * r + (free ? sway.x * .05 : 0), view.y, CZ - c * r); lB.set(s * R, view.y + (view.d > 3 ? .04 : 0), CZ - c * R);
+    var s = Math.sin(view.a), c = Math.cos(view.a), r = R - view.d; pB.set(s * r + (free ? sway.x * .05 : 0), view.y, CZ - c * r); lB.set(s * R, view.y, CZ - c * R);
     if (inside >= 1) { cam.position.copy(pB); cam.lookAt(lB); }
     else { // outside: down from the hill, low over the pool, through the middle of the doorway
       var S = SHOTS[tall ? 'tall' : 'wide'], t = Math.max(inside, near * .16), key = tall + '|' + rest();
-      if (key !== pathFor) { pathFor = key; path = new T.CatmullRomCurve3([V(0, S.at[1], S.at[2]), V(0, S.at[1] * .62 + .6, 22.5), V(0, 2.5, 14.5), V(0, 1.72, 6.5), V(0, 1.62, 1), V(0, 1.62, CZ - R + rest())], false, 'centripetal'); }
+      if (key !== pathFor) { pathFor = key; path = new T.CatmullRomCurve3([V(0, S.at[1], S.at[2]), V(0, S.at[1] * .62 + .6, 23.5), V(0, 2.5, 14.5), V(0, 1.72, 6.5), V(0, 1.6, 1), V(0, EYE, CZ - R + rest())], false, 'centripetal'); }
       path.getPointAt(t, pA); var loose = 1 - ramp(0, .5, t); pA.x += sway.x * .32 * loose; pA.y += sway.y * .16 * loose; cam.position.copy(pA); cam.rotation.set(0, 0, 0);
       OUT.near.value = 1 - ramp(13.5, 23, pA.z); OUT.glass.value = 1 - .86 * ramp(.05, .4, open); OUT.dive.value = ramp(28, 21, pA.z) * ramp(5, 12, pA.z);
       if (!inside) { var o = outOff(); off.x = o.x; off.y = o.y; }
@@ -542,10 +572,10 @@ function makeScene(T, canvas, calm) {
   }
 
   // ---------- drawing ----------
-  var last = 0, slow = 0, dpr = 1, on = true, api = {};
+  var last = 0, slow = 0, dpr = 1, stamp = 0, was = [], still = 0, fine = false, on = true, api = {};
   function size() {
     W = canvas.clientWidth || innerWidth; H = canvas.clientHeight || innerHeight; tall = W / H < .8; cam.aspect = W / H; cam.fov = inside ? roomFov() : cam.fov; useShot(tall ? 'tall' : 'wide');
-    dpr = Math.min(window.devicePixelRatio || 1, tall ? 1.8 : 2) * (slow > 1 ? .6 : slow ? .8 : 1); gl.setPixelRatio(dpr); gl.setSize(W, H, false); cam.updateProjectionMatrix();
+    dpr = Math.min(window.devicePixelRatio || 1, tall ? 1.8 : 2) * (slow > 1 ? .6 : slow ? .8 : 1); gl.setPixelRatio(dpr); gl.setSize(W, H, false); cam.updateProjectionMatrix(); fine = false;
     if (inside === 1 && !hero) aim.d = Math.min(aim.d, rest());
     if (api.onsize) api.onsize();
   }
@@ -554,29 +584,35 @@ function makeScene(T, canvas, calm) {
     requestAnimationFrame(frame); if (document.hidden) { last = now; return; }
     var raw = (now - last) / 1000 || .016, dt = Math.min(.1, raw); last = now;
     if (raw < .5) { spent += raw; if (++frames === 90) { if (spent / 90 > .034 && slow < 2) { slow++; size(); } spent = frames = 0; } }
-    if (!api.hold) step(dt, now); gl.render(scene, cam); if (api.onframe) api.onframe();
+    if (!api.hold) step(dt, now);
+    // while things move the picture may be coarser; the moment they rest it is drawn once at the screen's full sharpness
+    var full = Math.min(window.devicePixelRatio || 1, tall ? 3 : 2.5), is = [stamp, W, H].concat(cam.matrixWorld.elements, hero ? hero.m.position.toArray().concat(hero.m.quaternion.toArray(), hero.k) : []);
+    still = is.length === was.length && is.every(function (v, i) { return Math.abs(v - was[i]) < 2e-4; }) && !jobs.length ? still + 1 : 0; was = is;
+    if (inside === 1 && dpr < full && still > 8) { if (fine) return; fine = true; gl.setPixelRatio(full); } else if (fine) { fine = false; gl.setPixelRatio(dpr); }
+    dust.visible = !fine; gl.render(scene, cam); if (api.onframe) api.onframe();
   }
   function step(dt, now) {
     jobs.slice().forEach(function (j) { j.t = Math.min(1, j.t + dt / j.d); j.f(j.e(j.t)); if (j.t >= 1) { jobs.splice(jobs.indexOf(j), 1); j.ok(); } });
     moveCam(dt); poseHero();
-    if (mesh) B.forEach(function (b) { if (b.held) return; var d = b.aim - b.pull; if (Math.abs(d) > .0005) { b.pull += calm ? d : d * (1 - Math.exp(-dt * 11)); place(b); } });
+    if (mesh) B.forEach(function (b) { var u = b.to - b.y; if (Math.abs(u) > .0004) { b.y += calm ? u : u * (1 - Math.exp(-dt * 7)); if (!b.held) place(b); } if (b.held) return; var d = b.aim - b.pull; if (Math.abs(d) > .0005) { b.pull += calm ? d : d * (1 - Math.exp(-dt * 11)); place(b); } });
     if (!calm) { OUT.time.value += dt; dust.rotation.y = Math.sin(now / 9000) * .05; dust.position.y = Math.sin(now / 5200) * .12; }
   }
-  window.addEventListener('resize', size); size(); requestAnimationFrame(frame);
+  document.addEventListener('visibilitychange', function () { stamp++; }); window.addEventListener('resize', size); size(); requestAnimationFrame(frame);
 
   // ---------- touch and mouse ----------
   var ray = new T.Raycaster(), pt = new T.Vector2(), down = null, hover = null, fingers = {}, pinch = 0;
   function hit(x, y) {
     if (!mesh || !free) return null; pt.set(x / W * 2 - 1, 1 - y / H * 2); ray.setFromCamera(pt, cam); var h = ray.intersectObject(mesh)[0]; if (!h) return null; var b = B[Math.floor(h.faceIndex / 12)]; return b && b.here ? b : null;
   }
-  function clampAim() { var m = bayA[BAYS - 1]; aim.a = Math.max(-m, Math.min(m, aim.a)); aim.d = Math.max(1.25, Math.min(rest(), aim.d)); aim.y = Math.max(1.15, Math.min(2.3, aim.y)); if (aim.d > rest() - .4) aim.y = 1.62; }
+  function clampAim() { var m = bayA[BAYS - 1]; aim.a = Math.max(-m, Math.min(m, aim.a)); aim.d = Math.max(1.35, Math.min(rest(), aim.d)); aim.y = Math.max(.6, Math.min(2.35, aim.y)); if (aim.d > rest() - .25) aim.y = EYE; }
+  function zoom(d, x, y) { d = Math.max(1.35, Math.min(rest(), d)); var f = Math.tan(cam.fov * Math.PI / 360), k = aim.d - d; aim.a += (x / W * 2 - 1) * f * cam.aspect * k / R; aim.y += (1 - y / H * 2) * f * k; aim.d = d; clampAim(); }
   function setHover(b) { if (b === hover) return; if (hover && hover.aim === .07) hover.aim = 0; hover = b; if (b && !b.aim) b.aim = .07; canvas.style.cursor = b ? 'pointer' : free ? 'grab' : ''; if (api.onhover) api.onhover(b); }
   canvas.addEventListener('pointerdown', function (e) { fingers[e.pointerId] = e; down = { x: e.clientX, y: e.clientY, a: aim.a, yy: aim.y, n: nearAim, moved: false }; pinch = 0; try { canvas.setPointerCapture(e.pointerId); } catch (x) {} });
   canvas.addEventListener('pointermove', function (e) {
     sway.tx = e.clientX / W * 2 - 1; sway.ty = 1 - e.clientY / H * 2;
     if (!down) { if (e.pointerType === 'mouse') setHover(hit(e.clientX, e.clientY)); return; }
     if (fingers[e.pointerId]) fingers[e.pointerId] = e; var f = Object.keys(fingers);
-    if (f.length === 2 && free) { var p = fingers[f[0]], q = fingers[f[1]], d = Math.hypot(p.clientX - q.clientX, p.clientY - q.clientY); if (pinch) { aim.d *= pinch / d; clampAim(); } pinch = d; down.moved = true; return; }
+    if (f.length === 2 && free) { var p = fingers[f[0]], q = fingers[f[1]], d = Math.hypot(p.clientX - q.clientX, p.clientY - q.clientY); if (pinch) zoom(aim.d * pinch / d, (p.clientX + q.clientX) / 2, (p.clientY + q.clientY) / 2); pinch = d; down.moved = true; return; }
     var dx = e.clientX - down.x, dy = e.clientY - down.y; if (Math.abs(dx) + Math.abs(dy) > 7) down.moved = true; if (!down.moved) return;
     if (free) { setHover(null); aim.a = down.a - dx / H * 2 * Math.tan(cam.fov * Math.PI / 360) * view.d / R; aim.y = down.yy + dy / H * 2 * Math.tan(cam.fov * Math.PI / 360) * view.d; clampAim(); if (api.onlook) api.onlook(); }
     else if (!inside) nearAim = Math.max(0, Math.min(1, down.n - dy / H * 1.6));
@@ -585,21 +621,23 @@ function makeScene(T, canvas, calm) {
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up); canvas.addEventListener('pointerleave', function () { setHover(null); });
   window.addEventListener('wheel', function (e) {
     if (e.target.closest && e.target.closest('.scrolls')) return;
-    if (free) { aim.d += e.deltaY * .003; if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) aim.a += e.deltaX * .001; clampAim(); if (api.onlook) api.onlook(); } else if (!inside) nearAim = Math.max(0, Math.min(1, nearAim + e.deltaY * .0011));
+    if (free) { zoom(aim.d * Math.exp(e.deltaY * .0011), e.clientX, e.clientY); if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) aim.a += e.deltaX * .001; clampAim(); if (api.onlook) api.onlook(); } else if (!inside) nearAim = Math.max(0, Math.min(1, nearAim + e.deltaY * .0011));
   }, { passive: true });
 
   // ---------- what the page can ask for ----------
-  function face(b, d) { var m = bayA[BAYS - 1]; aim.a = Math.max(-m, Math.min(m, bayA[b.bay] + Math.atan(b.x / R))); aim.d = d; aim.y = d < 2.6 ? b.y - .02 : 1.62; }
+  function face(b, d) { var m = bayA[BAYS - 1]; aim.a = Math.max(-m, Math.min(m, bayA[b.bay] + Math.atan(b.x / R))); aim.d = d; aim.y = d < 2.6 ? b.y : EYE + (b.y - EYE) * .6; }
   api.setBooks = setBooks;
+  api.lists = function () { return Object.keys(secs).map(function (g) { return { g: g, name: secs[g].name, ink: secs[g].ink }; }); };
+  api.goTo = function (g) { var o = secs[g]; if (!free || !o) return; aim.a = bayA[o.bay]; aim.d = o.ys.length > 2 ? 3.6 : 2.75; aim.y = (o.ys[0] + o.ys[o.ys.length - 1]) / 2 * .6 + EYE * .4; };
   api.ready = function () { return Promise.all([ready[shotA], ready.door, ready.room]); };
   api.intro = function () { run(3.2, function (t) { intro = 1 - t; }, E.o); };
   api.enter = function () {
-    aim.a = view.a = 0; aim.y = view.y = 1.62; aim.d = view.d = rest(); var o = { x: off.x, y: off.y };
+    aim.a = view.a = 0; aim.y = view.y = EYE; aim.d = view.d = rest(); var o = { x: off.x, y: off.y };
     wait(calm ? 0 : 2.9).then(function () { run(1.5, function (t) { open = t; }, E.s); });
     return run(5.6, function (t) { inside = t; var k = 1 - ramp(.02, .5, t); off.x = o.x * k; off.y = o.y * k + (tall ? -.035 : -.03) * t; }, E.dive).then(function () { inside = 1; cam.fov = roomFov(); cam.updateProjectionMatrix(); free = true; canvas.style.cursor = 'grab'; });
   };
   api.leave = function () {
-    free = false; setHover(null); clear(); nearAim = near = 0; aim.a = 0; aim.d = rest(); aim.y = 1.62; var o = { x: off.x, y: off.y }, g = outOff();
+    free = false; setHover(null); clear(); nearAim = near = 0; aim.a = 0; aim.d = rest(); aim.y = EYE; var o = { x: off.x, y: off.y }, g = outOff();
     wait(1.9).then(function () { run(1.2, function (t) { open = 1 - t; }, E.s); });
     return run(4.4, function (t) { inside = 1 - t; var k = 1 - ramp(.02, .5, inside); off.x = o.x + (g.x - o.x) * k; off.y = o.y + (g.y - o.y) * k; }, E.back).then(function () { inside = 0; });
   };
@@ -608,7 +646,7 @@ function makeScene(T, canvas, calm) {
     clear(); var L = ids.map(function (i) { return byId[i]; }).filter(Boolean); if (L.length > 12) return; L.forEach(function (b) { b.aim = .1; });
     var f = L.filter(function (b) { return b.here; })[0] || L[0]; if (f && free) face(f, tall ? 3.1 : 4.4);
   };
-  api.home = function () { clear(); aim.d = rest(); aim.y = 1.62; };
+  api.home = function () { clear(); aim.d = rest(); aim.y = EYE; };
   // the book leaves its place, comes to the visitor and turns its cover. fromHand: a book the visitor has with them.
   api.bring = function (id, spot, how) {
     var b = byId[id]; if (!b) return Promise.resolve(false); free = false; setHover(null); clear(); face(b, how === 'hand' ? (tall ? 3.4 : 4.4) : (tall ? 2.3 : 2.9));
@@ -619,18 +657,18 @@ function makeScene(T, canvas, calm) {
     return wait(.75).then(function () {
       takeHero(b, how === 'ghost'); hero.c = { sx: spot.sx, sy: spot.sy, h: spot.h, ry: 0, rx: 0, rz: 0 };
       return to(hero, { pull: 1 }, .55, E.s);
-    }).then(function () { return to(hero, { k: 1 }, 1.15, E.io); }).then(function () { return true; });
+    }).then(function () { settle(); return to(hero, { k: 1 }, 1.15, E.io); }).then(function () { return true; });
   };
   api.moveHero = function (spot) { if (hero) { hero.c.sx = spot.sx; hero.c.sy = spot.sy; hero.c.h = spot.h; } };
   api.putBack = function (hand) {
-    if (!hero) { free = true; return Promise.resolve(); } var h = hero;
+    if (!hero) { free = true; return Promise.resolve(); } var h = hero; if (!hand && h.b.here) { h.b.slot = true; settle(); }
     return (hand ? to(h.c, { sy: 1.7, rx: .5 }, .7, E.i) : to(h, { k: 0 }, .95, E.io).then(function () { return to(h, { pull: 0 }, .45, E.s); })).then(function () { dropHero(); free = true; api.home(); });
   };
   api.keep = function () { if (!hero) return Promise.resolve(); hero.b.here = false; return to(hero.c, { sy: tall ? .84 : .8, sx: .5, h: tall ? .24 : .3, rx: -.35, ry: .55, rz: .06 }, .9, E.io); };
-  api.shelve = function () { if (!hero) return Promise.resolve(); var h = hero; face(h.b, tall ? 2.6 : 3.2); return to(h, { k: 0, pull: 1 }, 1.3, E.io).then(function () { return to(h, { pull: 0 }, .5, E.s); }).then(function () { h.b.here = true; dropHero(); return wait(.55); }); };
+  api.shelve = function () { if (!hero) return Promise.resolve(); var h = hero; face(h.b, tall ? 2.6 : 3.2); h.b.slot = true; settle(); return to(h, { k: 0, pull: 1 }, 1.3, E.io).then(function () { return to(h, { pull: 0 }, .5, E.s); }).then(function () { h.b.here = true; dropHero(); return wait(.55); }); };
   api.present = function (spot) { return hero ? to(hero.c, { sx: spot.sx, sy: spot.sy, h: spot.h, rx: 0, ry: .42, rz: 0 }, 1, E.o) : Promise.resolve(); };
   api.rect = heroRect; api.drop = dropHero; api.isTall = function () { return tall; };
-  api.debug = function () { return { inside: inside, open: open, view: view, dpr: dpr, slow: slow, calls: gl.info.render.calls, tris: gl.info.render.triangles, hero: hero && { k: hero.k, c: hero.c } }; };
+  api.debug = function () { return { inside: inside, open: open, view: view, dpr: dpr, slow: slow, fine: fine, calls: gl.info.render.calls, tris: gl.info.render.triangles, hero: hero && { k: hero.k, c: hero.c } }; };
   // for tests: api.hold = true stops the clock, skip(seconds) moves it on
   if (bare) { free = false; api.draw = function (w, h) { outside.visible = false; if (group) group.visible = false; dust.visible = false; var c = new T.PerspectiveCamera(Math.atan(.5 / ROOM.fy) * 360 / Math.PI, w / h, .05, 50); c.position.set(ROOM.at[0], ROOM.at[1], ROOM.at[2]); gl.setPixelRatio(1); gl.setSize(w, h, false); gl.toneMapping = T.NoToneMapping; gl.render(scene, c); return canvas.toDataURL('image/png'); }; }
   api.skip = async function (sec) { for (var i = 0; i < sec * 30; i++) { step(1 / 30, i * 33); await null; await null; await null; } };
@@ -678,7 +716,7 @@ function load() {
   return ask({ do: 'books' }).then(function (d) {
     BOOKS = d.books; TODAY = d.today; BY = {};
     BOOKS.forEach(function (b) { b.g = b.g || 'General'; b.hay = norm([b.t, b.alt, b.a, b.id].join(' ')); BY[b.id] = b; });
-    if (S3) S3.setBooks(BOOKS);
+    if (S3) { S3.setBooks(BOOKS); lists(); }
   });
 }
 
@@ -830,6 +868,8 @@ $('more').onclick = function () { // straight back in as the same person, with t
 };
 
 // ---------- start ----------
+function lists() { if (S3) $('lists').innerHTML = S3.lists().map(function (l) { return '<button data-g="' + esc(l.g) + '" style="background:' + l.ink + '">' + esc(l.name) + '</button>'; }).join(''); }
+$('lists').onclick = function (e) { var b = e.target.closest('button'); if (b && S3) { S3.goTo(b.dataset.g); $('hint').classList.add('gone'); } };
 function count() { $('sub').textContent = 'ভেতরে ' + bn(BOOKS.length) + 'টা বই। নাম লিখলেই বইটা সামনে চলে আসবে।'; }
 gate(); screen('out');
 var first = load().then(count, function (e) { $('sub').textContent = say(e); });
@@ -844,7 +884,7 @@ else Promise.all([import(THREE_URL), Promise.race([fonts, new Promise(function (
   s.onlook = function () { $('hint').classList.add('gone'); };
   s.onhover = function (b) { var t = $('tip'); t.hidden = !b; if (b) t.textContent = b.t; };
   addEventListener('pointermove', function (e) { var t = $('tip'); if (!t.hidden) t.style.transform = 'translate(' + Math.min(e.clientX + 16, innerWidth - t.offsetWidth - 12) + 'px,' + (e.clientY + 18) + 'px)'; });
-  if (BOOKS) s.setBooks(BOOKS); return s.ready().then(function () { if (stage !== 'out') return plain(); S3 = s; window.S3 = s; s.intro(); document.body.classList.add('lit'); });
+  if (BOOKS) s.setBooks(BOOKS); return s.ready().then(function () { if (stage !== 'out') return plain(); S3 = s; window.S3 = s; if (BOOKS) { s.setBooks(BOOKS); lists(); } s.intro(); document.body.classList.add('lit'); });
 }).catch(function (e) { console.error(e); plain(); });
 })();
 </script>
