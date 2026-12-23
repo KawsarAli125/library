@@ -108,7 +108,8 @@ h1 { margin:0; font-family:'Tiro Bangla','Anek Bangla',serif; font-weight:400; f
   .shade { background:linear-gradient(transparent 58%,rgba(6,22,15,.82) 76%),linear-gradient(rgba(6,30,24,.62),transparent 24%); }
 }
 @media (max-aspect-ratio:4/5) and (min-width:600px) { #gate { padding:calc(110px + env(safe-area-inset-top)) 48px 48px; } header { padding-left:48px; padding-right:48px; } #form { max-width:520px; } }
-@media (min-aspect-ratio:4/5) and (max-aspect-ratio:135/100) { #view { background-position:82% 50%; transform-origin:82% 50%; } }
+@media (min-aspect-ratio:4/5) and (max-aspect-ratio:17/10) { #view { background-position:73% 50%; transform-origin:73% 50%; } }
+@media (min-aspect-ratio:4/5) and (max-aspect-ratio:145/100) { #view { background-position:100% 50%; transform-origin:100% 50%; } }
 @media (max-height:520px) and (min-aspect-ratio:4/5) { h1 { font-size:38px; } #sub { display:none; } #gate, #after { bottom:14px; } #hall { top:14px; width:min(460px,46vw); } #card { height:auto; container-type:normal; } #gate, #after { width:46vw; } }
 @media (prefers-reduced-motion:reduce) { * { transition-duration:.01s !important; } }
 </style>
@@ -201,7 +202,7 @@ function makeScene(T, canvas, calm) {
   var DOOR = { w: 1.05, h: 2.66 };
   var SHOTS = {
     wide: { url: 'img/hill.webp', w: 1400, h: 788, at: [0, 9, 30.8], vp: [881, 299], f: 879, fall: [1205, 81, 1182, 225, 15, 19], px: .5, py: .5 },
-    tall: { url: 'img/hill-tall.webp', w: 720, h: 1280, at: [0, 18, 32.6], vp: [364, 392], f: 759, fall: [640, 227, 623, 373, 11, 15], px: .5, py: .5 },
+    tall: { url: 'img/hill-tall.webp', w: 720, h: 1280, at: [0, 18, 32.6], vp: [364, 392], f: 759, fall: [640, 214, 623, 356, 11, 15], px: .5, py: .5 },
     door: { url: 'img/door.webp', w: 1000, h: 1000, at: [0, 2.33, 17.6], vp: [500.5, 527], f: 955, fy: 1035, fall: [852, 212, 838, 340, 13, 16] }
   };
   var OUT = { near: { value: 0 }, time: { value: 0 }, glass: { value: 1 }, dive: { value: 0 } }, shotA = null, texOf = {}, ready = {};
@@ -286,10 +287,10 @@ function makeScene(T, canvas, calm) {
     function cloud(x, y, z, w, h, op, sp, dive) {
       var m = new T.Mesh(geo, new T.ShaderMaterial({ transparent: !!dive, blending: dive ? T.NormalBlending : T.CustomBlending, depthTest: !!dive, depthWrite: false, toneMapped: false, uniforms: { tN: U.tN, time: OUT.time, seed: { value: new T.Vector2(rnd(), rnd()) }, op: { value: op }, r: { value: new T.Vector3(w / 60, h / 60, sp) } },
         vertexShader: 'varying vec2 u; varying float far; void main() { u = uv; vec4 p = modelViewMatrix * vec4(position, 1.); far = -p.z; gl_Position = projectionMatrix * p; }',
-        fragmentShader: 'varying vec2 u; varying float far; uniform sampler2D tN; uniform vec2 seed; uniform vec3 r; uniform float time, op; void main() { vec2 p = u * r.xy + seed; float n = texture2D(tN, p + vec2(time * r.z, 0.)).r * .62 + texture2D(tN, p * 2.3 + vec2(time * r.z * 1.7, time * r.z * .4)).r * .38; vec2 q = (u - .5) * 2.; float e = 1. - dot(q, q); float a = smoothstep(.34, .8, n * .75 + e * .32) * smoothstep(0., .45, e) * op * smoothstep(1., 5., far); gl_FragColor = vec4(mix(vec3(.80, .86, .90), vec3(1., .985, .955), smoothstep(.2, .9, u.y * .6 + n * .5)), a); }' }));
+        fragmentShader: 'varying vec2 u; varying float far; uniform sampler2D tN; uniform vec2 seed; uniform vec3 r; uniform float time, op; void main() { vec2 p = u * r.xy + seed; float n = texture2D(tN, p + vec2(time * r.z, 0.)).r * .62 + texture2D(tN, p * 2.3 + vec2(time * r.z * 1.7, time * r.z * .4)).r * .38; vec2 q = (u - .5) * 2.; float e = 1. - dot(q, q); float a = smoothstep(.34, .8, n * .75 + e * .32) * smoothstep(0., ' + (dive ? '.45' : '1.') + ', e) * op * smoothstep(1., 5., far); gl_FragColor = vec4(mix(vec3(.80, .86, .90), vec3(1., .985, .955), smoothstep(.2, .9, u.y * .6 + n * .5)), a); }' }));
       m.position.set(x, y, z); m.scale.set(w, h, 1); m.renderOrder = dive ? 3 : -2; outside.add(m); clouds.push({ m: m, op: op, dive: dive, x: x, sp: sp }); return m;
     }
-    cloud(-34, 9, -36, 70, 15, .5, .006); cloud(-52, 17, -64, 110, 20, .5, .004); cloud(6, 30, -66, 120, 13, .34, .005); cloud(28, 15, -44, 46, 9, .4, .007); cloud(34, 22, -62, 22, 9, .5, .012);
+    cloud(-34, 9, -36, 70, 15, .5, .006); cloud(-52, 17, -64, 110, 20, .5, .004); cloud(6, 30, -66, 120, 13, .34, .005); cloud(28, 15, -44, 46, 9, .4, .007); cloud(34, 21, -62, 34, 15, .5, .012);
     [[-7, 7.5, 19, 16, 8], [6.5, 8.6, 17, 17, 8], [-3, 3.6, 14.5, 15, 6], [6, 3.4, 12.5, 13, 6], [-9, 6, 9, 18, 9], [10, 7, 8, 18, 9], [0, 9.5, 12, 24, 7]].forEach(function (c) { cloud(c[0], c[1], c[2], c[3], c[4], .85, .02, true); });
   })();
 
@@ -352,8 +353,8 @@ function makeScene(T, canvas, calm) {
   })();
   // the five houses behind the library, each with its name over the roof: middle of the board, its width, the roof's top (in the picture)
   var HOMES = {
-    wide: [[683, 302, 100, 327, 'আসিফ ভাইয়ের বাড়ি'], [832, 302, 176, 329, 'মাহমুদুল হাসান সোহাগ ভাইয়ের বাড়ি'], [1040, 288, 100, 315, 'ইমরান ভাইয়ের বাড়ি'], [1132, 328, 100, 347, 'সাকিব ভাইয়ের বাড়ি'], [1235, 288, 100, 315, 'নাবিল ভাইয়ের বাড়ি']],
-    tall: [[245, 507, 104, 535, 'আসিফ ভাইয়ের বাড়ি', 42], [318, 455, 142, 486, 'ইমরান ভাইয়ের বাড়ি'], [406, 510, 104, 540, 'সাকিব ভাইয়ের বাড়ি', 42], [484, 462, 142, 493, 'নাবিল ভাইয়ের বাড়ি'], [574, 508, 124, 541, 'মাহমুদুল হাসান সোহাগ ভাইয়ের বাড়ি', 46]]
+    wide: [[716, 290, 100, 320, 'আসিফ ভাইয়ের বাড়ি'], [862, 249, 176, 277, 'মাহমুদুল হাসান সোহাগ ভাইয়ের বাড়ি'], [1046, 261, 100, 300, 'ইমরান ভাইয়ের বাড়ি'], [1184, 274, 100, 300, 'সাকিব ভাইয়ের বাড়ি'], [1283, 305, 100, 328, 'নাবিল ভাইয়ের বাড়ি']],
+    tall: [[222, 482, 108, 512, 'আসিফ ভাইয়ের বাড়ি', 46], [335, 424, 140, 462, 'মাহমুদুল হাসান সোহাগ ভাইয়ের বাড়ি', 52], [424, 492, 108, 535, 'ইমরান ভাইয়ের বাড়ি', 46], [580, 490, 108, 520, 'সাকিব ভাইয়ের বাড়ি', 46], [528, 442, 142, 474, 'নাবিল ভাইয়ের বাড়ি']]
   };
   var homes = {}, homeH = { wide: 24, tall: 31 };
   Object.keys(HOMES).forEach(function (k) {
@@ -390,10 +391,10 @@ function makeScene(T, canvas, calm) {
     if (Math.max(p1.x, o.x) < 0 || Math.min(p1.x, o.x) > 2 * X || Math.max(p2.y, u.y) < 0 || Math.min(p2.y, u.y) > 2 * Y) return false;
     var a = w * 1000, b = h * 1000; pen.setTransform((p1.x - o.x) / a, (p1.y - o.y) / a, (p2.x - u.x) / b, (p2.y - u.y) / b, (o.x + p1.x) / 2, (o.y + p1.y) / 2); return true;
   }
-  function put(f, y) { f.L.forEach(function (l, i) { pen.fillText(l, 0, y + (i - (f.L.length - 1) / 2) * f.s * 1.02 + f.s * .07); }); }
+  function put(f, y) { f.L.forEach(function (l, i) { pen.fillText(l, 0, y + (i - (f.L.length - 1) / 2) * f.s * (f.lead || 1.02) + f.s * .07); }); }
   function sizes(a, b) { var o = []; for (var i = a; i >= b; i -= Math.max(1, Math.round(i * .05))) o.push(i); return o; }
   function carved(f, y, h) { pen.font = SANS.replace('$', f.s); pen.fillStyle = 'rgba(18,8,2,.75)'; put(f, y + h * .018); pen.fillStyle = '#ffeccb'; put(f, y); }
-  function words(q, w, h, key) { if (!q[key]) { pen.save(); pen.setTransform(1, 0, 0, 1, 0, 0); q[key] = fit(pen, q.t, SANS, w * 1000 * .9, h * 1000 * .74, sizes(Math.round(h * 1000 * .62), Math.round(h * 1000 * .2)), 1.02); pen.restore(); } return q[key]; }
+  function words(q, w, h, key, lead) { if (!q[key]) { pen.save(); pen.setTransform(1, 0, 0, 1, 0, 0); q[key] = fit(pen, q.t, SANS, w * 1000 * .9, h * 1000 * .74, sizes(Math.round(h * 1000 * .62), Math.round(h * 1000 * .2)), lead || 1.02); q[key].lead = lead; pen.restore(); } return q[key]; }
   var signQ = { t: 'অন্যরকম উদ্যোক্তা লাইব্রেরি', at: new T.Matrix4().makeTranslation(0, 4.95, 2.01) }, nameQ = [{ t: 'মাহমুদুল হাসান সোহাগ' }, { t: 'প্রতিষ্ঠাতা, অন্যরকম উদ্যোক্তা' }];
   var signK = 1; function fade() { var z = cam.position.z; signK = 1 - ramp(28, 21, z) * ramp(12.5, 16.5, z); var near = z < 18.7; sign.scale.setScalar(tall ? near ? .62 : 1.4 : 1.12); sign.position.y = tall ? near ? 4.75 : 5.15 : 5.02; sign.updateMatrix(); signQ.at.copy(sign.matrix); if (outside.visible) [sign, homes.wide, homes.tall].forEach(function (g) { g.children.forEach(function (o) { o.material.opacity = g === sign ? signK : 1 - OUT.dive.value; }); }); } // the boards go into the cloud together with their words
   function write() {
@@ -401,7 +402,7 @@ function makeScene(T, canvas, calm) {
     used = true; pen.textAlign = 'center'; pen.textBaseline = 'middle'; VP.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); var z = cam.position.z, out = 1 - OUT.dive.value;
     if (inside < 1) {
       if (z > 2.3 && signK > .01) { pen.globalAlpha = signK; if (lay(signQ.at, 0, 0, .01, SIGNW, SIGNH)) carved(words(signQ, SIGNW, SIGNH, 'f'), 0, SIGNH * 1000); }
-      var g = homes[tall ? 'tall' : 'wide']; if (g.visible && out > .01) { pen.globalAlpha = out; g.L.forEach(function (q) { if (lay(q.at, 0, 0, 0, q.w, q.h)) carved(words(q, q.w * 1.04, q.h * 1.12, 'f'), 0, q.h * 1000); }); }
+      var g = homes[tall ? 'tall' : 'wide']; if (g.visible && out > .01) { pen.globalAlpha = out; g.L.forEach(function (q) { if (lay(q.at, 0, 0, 0, q.w, q.h)) carved(words(q, q.w * 1.04, q.h * 1.16, 'f', 1.16), 0, q.h * 1000); }); }
     }
     var a = inside >= 1 ? 1 : inside > 0 ? 1 - ramp(-.9, .3, z) : 0;
     if (a > .01) {
@@ -611,7 +612,7 @@ function makeScene(T, canvas, calm) {
   function rest() { return tall ? 4.9 : 7; }
   // outside, the camera stands exactly where the photograph was taken, and the picture covers the screen
   function outOff() {
-    var S = SHOTS[tall ? 'tall' : 'wide'], k = Math.max(W / S.w, H / S.h) * (1.045 + intro * .12), x = (W - S.w * k) * (W / H < 1.35 && !tall ? .82 : S.px) + S.vp[0] * k, y = (H - S.h * k) * S.py + S.vp[1] * k;
+    var S = SHOTS[tall ? 'tall' : 'wide'], k = Math.max(W / S.w, H / S.h) * (1.045 + intro * .12), x = (W - S.w * k) * (tall ? S.px : Math.max(S.px, Math.min(1, S.px + (1.78 - W / H) * 1.3))) + S.vp[0] * k, y = (H - S.h * k) * S.py + S.vp[1] * k;
     shotFov = Math.atan(H / 2 / (S.f * k)) * 360 / Math.PI; return { x: .5 - x / W, y: .5 - y / H };
   }
   function roomFov() { return tall ? 56 : Math.max(30, Math.min(56, Math.atan(Math.max(.735 * H / W, .134 / Math.max(.25, .55 - 92 / H))) * 360 / Math.PI)); } // on a wide screen every shelf is in view at once
