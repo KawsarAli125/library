@@ -22,10 +22,12 @@ button { cursor:pointer; } button:disabled { cursor:default; }
 h1:focus,h2:focus { outline:none; }
 .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 #gl { position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none; opacity:0; transition:opacity 1.2s; }
-.lit #gl { opacity:1; }
+#ink { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; opacity:0; transition:opacity 1.2s; }
+.lit #gl, .lit #ink { opacity:1; }
+[data-stage=in] { touch-action:pan-x pan-y; } /* two fingers move the visitor closer; the page itself is not stretched */
 /* the same photograph lies under the 3D, so the place is there from the first moment */
 #view { position:fixed; inset:0; background:#12261d url(img/hill.webp) 50% 50%/cover; transform:scale(1.045); }
-.flat #gl { display:none; } .flat #view { transition:filter .6s; } .flat:not([data-stage=out]) #view { filter:brightness(.42) blur(6px); }
+.flat #gl, .flat #ink { display:none; } .flat #view { transition:filter .6s; } .flat:not([data-stage=out]) #view { filter:brightness(.42) blur(6px); }
 
 header { position:fixed; inset:0 0 auto; z-index:4; display:flex; align-items:center; justify-content:space-between; padding:calc(16px + env(safe-area-inset-top)) clamp(18px,4vw,48px) 0; pointer-events:none; }
 body::before { content:''; position:fixed; inset:0 0 auto; height:120px; z-index:1; pointer-events:none; opacity:0; transition:opacity .7s; background:linear-gradient(rgba(7,19,15,.8),transparent); }
@@ -113,7 +115,7 @@ h1 { margin:0; font-family:'Tiro Bangla','Anek Bangla',serif; font-weight:400; f
 </head>
 <body data-stage="out">
 <div id="view"></div>
-<canvas id="gl" aria-hidden="true"></canvas>
+<canvas id="gl" aria-hidden="true"></canvas><canvas id="ink" aria-hidden="true"></canvas>
 <div class="shade"></div>
 <header><svg class="logo" role="img" aria-label="অন্যরকম উদ্যোক্তা" width="302" height="118" viewBox="96 45 302 118" fill="none" xmlns="http://www.w3.org/2000/svg"><g><g><g><g><g><g><path d="M154.56 46.4688C122.62 46.4688 96.7305 72.3588 96.7305 104.299C96.7305 136.239 122.62 162.129 154.56 162.129C186.49 162.129 212.38 136.239 212.38 104.299C212.38 72.3588 186.49 46.4688 154.56 46.4688Z" fill="#8DC63E"/></g></g><g><g><path d="M137.559 95.8285C140.339 96.3485 142.749 93.9486 142.219 91.1686C141.919 89.6186 140.649 88.3485 139.109 88.0585C136.319 87.5285 133.919 89.9286 134.449 92.7186C134.739 94.2586 136.009 95.5285 137.559 95.8285Z" fill="#FEFEFE"/><path d="M169.68 70.8987L153.03 87.5387H158.87V110.339C158.87 113.919 157.09 115.969 154 115.969C150.91 115.969 149.13 113.919 149.13 110.339V91.3487H149.12L138.32 102.149L127.53 91.3487H127.51V110.339C127.516 110.632 127.523 110.929 127.53 111.229L127.52 111.209C127.52 117.429 129.66 123.129 133.24 127.649C133.333 127.769 133.426 127.889 133.52 128.009C133.566 128.062 133.613 128.115 133.66 128.169C135.79 130.769 138.4 132.919 141.38 134.509C141.64 134.649 141.906 134.785 142.18 134.919C142.22 134.939 142.263 134.962 142.31 134.989C145.84 136.729 149.81 137.709 154.01 137.709C158.1 137.709 161.97 136.769 165.42 135.109C169.56 133.179 173.05 130.199 175.63 126.459C178.64 122.209 180.41 117.059 180.47 111.539H180.49V110.389C180.49 110.369 180.49 110.352 180.49 110.339V87.5387H186.33L169.68 70.8987Z" fill="#FEFEFE"/></g><path d="M158.73 111.929C158.73 111.909 158.733 111.889 158.74 111.869C158.7 112.075 158.653 112.272 158.6 112.459C158.45 112.969 158.23 113.519 157.92 114.029C157.873 114.115 157.82 114.199 157.76 114.279L156.82 115.179C156.066 115.705 155.13 115.975 154.01 115.989C150.91 115.989 149.14 113.929 149.14 110.349V91.3687H149.12L138.33 102.159L127.53 91.3687H127.52V108.699V112.509C127.52 114.809 128.02 116.979 128.91 118.949C129.69 120.909 130.8 122.429 132.1 123.589C134.94 126.449 138.87 128.209 143.21 128.209C151.88 128.209 158.91 121.179 158.91 112.509V110.829C158.91 110.829 158.87 111.299 158.73 111.929Z" fill="url(#paint0_radial_601_858)"/></g></g><g><path d="M316.82 96.7306C317.273 96.2839 317.5 95.7439 317.5 95.1106C317.5 94.4773 317.273 93.9339 316.82 93.4806C316.366 93.0339 315.826 92.8105 315.2 92.8105C314.566 92.8105 314.016 93.0439 313.55 93.5106C313.083 93.9772 312.85 94.5273 312.85 95.1606C312.85 95.7606 313.083 96.2839 313.55 96.7306C314.016 97.1839 314.566 97.4106 315.2 97.4106C315.826 97.4106 316.366 97.1839 316.82 96.7306Z" fill="#8DC63E"/><path fill-rule="evenodd" clip-rule="evenodd" d="M393.399 66.2305V69.5205H390.019V94.3005H386.269V88.4305C386.269 86.8371 385.652 85.4905 384.419 84.3905C383.186 83.2905 381.726 82.7405 380.039 82.7405H376.979C375.799 82.7472 374.812 83.1238 374.019 83.8705C373.219 84.6238 372.819 85.5138 372.819 86.5405V86.7205C372.819 87.6538 373.159 88.4105 373.839 88.9905C374.512 89.5772 375.316 89.8705 376.249 89.8705H378.559V93.1705H376.249C374.322 93.1705 372.646 92.5605 371.219 91.3405C369.792 90.1205 369.079 88.5938 369.079 86.7605V86.5405C369.079 84.5805 369.846 82.9105 371.379 81.5305C372.766 80.2772 374.422 79.5938 376.349 79.4805C376.262 78.3872 375.732 77.4372 374.759 76.6305C373.679 75.7438 372.402 75.3005 370.929 75.3005H369.079V69.5205H353.869V71.7805H355.899C358.459 71.7805 360.612 72.5238 362.359 74.0105C364.099 75.5038 364.969 77.3171 364.969 79.4505V80.3105C364.969 82.2038 364.262 83.8038 362.849 85.1105C361.436 86.4238 359.722 87.0805 357.709 87.0805V83.8305C358.669 83.8305 359.496 83.4905 360.189 82.8105C360.882 82.1371 361.229 81.3038 361.229 80.3105V79.4505C361.229 78.2438 360.722 77.2138 359.709 76.3605C358.702 75.5005 357.432 75.0705 355.899 75.0705H353.869V94.3005H350.129L334.289 86.8505V82.7905C334.289 80.9572 334.792 79.3105 335.799 77.8505C336.806 76.3905 338.332 75.3605 340.379 74.7605L350.129 71.7705V69.5205H329.009V94.3005H325.259L309.419 86.8505V82.7905C309.419 80.9572 309.922 79.3105 310.929 77.8505C311.936 76.3905 313.462 75.3605 315.509 74.7605L325.259 71.7705V69.5205H305.769C304.442 69.5205 303.312 69.9738 302.379 70.8805C301.446 71.7805 300.979 72.8771 300.979 74.1705C300.979 74.6505 301.039 75.1472 301.159 75.6605C301.279 76.1738 301.492 76.7171 301.799 77.2905L305.319 83.6005V85.8105C305.319 88.4038 304.519 90.4972 302.919 92.0905C301.239 93.7105 299.329 94.5205 297.189 94.5205H296.649V91.2305C298.182 91.2305 299.392 90.7405 300.279 89.7605C301.166 88.7871 301.609 87.5771 301.609 86.1305V84.5705L298.319 78.7705C297.599 77.4171 297.239 76.0338 297.239 74.6205C297.239 72.6738 297.822 70.9738 298.989 69.5205H291.959V94.3005H288.259V84.0105C288.259 82.0571 287.566 80.3805 286.179 78.9805C284.799 77.5805 283.099 76.8805 281.079 76.8805H280.539C279.066 76.8805 277.819 77.3905 276.799 78.4105C275.772 79.4372 275.259 80.6705 275.259 82.1105V83.0605C275.259 84.2938 275.696 85.3472 276.569 86.2205C277.442 87.0938 278.479 87.5305 279.679 87.5305H281.439V90.7805H279.679C277.426 90.7805 275.502 90.0271 273.909 88.5205C272.316 87.0205 271.519 85.2005 271.519 83.0605V82.1105C271.519 79.7372 272.396 77.7238 274.149 76.0705C275.909 74.4105 278.039 73.5805 280.539 73.5805H281.079C283.846 73.5871 286.239 74.4905 288.259 76.2905V69.5205H266.239V94.3005H262.489L255.679 89.5105C255.272 90.1371 254.789 90.7338 254.229 91.3005C252.242 93.2672 249.852 94.2505 247.059 94.2505H244.079C241.279 94.2505 238.886 93.2672 236.899 91.3005C234.919 89.3272 233.929 86.9272 233.929 84.1005V74.4405H237.669V84.3205C237.669 86.1005 238.292 87.6572 239.539 88.9905C240.792 90.3305 242.306 91.0005 244.079 91.0005H247.059C248.832 91.0005 250.342 90.3305 251.589 88.9905C252.836 87.6572 253.462 86.1005 253.469 84.3205V79.0905C253.462 78.1572 253.136 77.3305 252.489 76.6105C251.842 75.8838 251.056 75.5205 250.129 75.5205H249.669C248.949 75.5205 248.326 75.8238 247.799 76.4305C247.272 77.0305 247.009 77.6905 247.009 78.4105V83.6005H243.269V78.6405C243.269 76.8671 243.892 75.3538 245.139 74.1005C246.386 72.8538 247.896 72.2305 249.669 72.2305H250.129C252.082 72.2305 253.752 72.9238 255.139 74.3105C256.519 75.6905 257.209 77.3605 257.209 79.3205V84.1005C257.209 84.8672 257.132 85.6038 256.979 86.3105L262.489 90.1905V69.5205H231.129V66.2305H393.399ZM325.259 90.6305V75.2305L316.769 77.8305C314.362 78.5505 313.159 80.0538 313.159 82.3405V84.9405L325.259 90.6305ZM350.129 90.6305V75.2305L341.639 77.8205C339.232 78.5405 338.029 80.0438 338.029 82.3305V84.9305L350.129 90.6305ZM386.279 69.5205H372.829V72.2305C374.936 72.6505 376.682 73.5971 378.069 75.0705C379.256 76.3438 379.932 77.8038 380.099 79.4505C382.446 79.4638 384.506 80.1505 386.279 81.5105V69.5205Z" fill="#8DC63E"/><path d="M376.459 121.53C374.593 119.89 372.336 119.07 369.689 119.07C367.636 119.07 365.779 119.537 364.119 120.47C363.726 119.937 363.246 119.45 362.679 119.01C360.859 117.637 358.749 116.95 356.349 116.95H354.289C351.749 116.95 349.543 117.797 347.669 119.49C345.803 121.184 344.869 123.124 344.869 125.31V127.11H351.589V125.31C351.589 124.644 351.846 124.017 352.359 123.43C352.866 122.85 353.596 122.56 354.549 122.56H356.089C356.896 122.56 357.529 122.764 357.989 123.17C358.449 123.577 358.679 124.044 358.679 124.57V125.42C358.679 126.267 358.353 126.98 357.699 127.56C357.046 128.147 356.193 128.44 355.139 128.44H353.549V134.05H355.139C356.033 134.044 356.889 133.957 357.709 133.79C358.623 133.804 359.363 134.074 359.929 134.6C360.509 135.147 360.799 135.81 360.799 136.59V136.8C360.799 137.647 360.376 138.424 359.529 139.13C358.683 139.837 357.606 140.19 356.299 140.19H352.329C350.316 140.19 348.606 139.36 347.199 137.7C345.786 136.04 345.079 134.08 345.079 131.82V129.44H338.359V131.82C338.359 135.667 339.726 138.957 342.459 141.69C345.193 144.43 348.483 145.8 352.329 145.8H356.299C359.333 145.8 361.963 144.96 364.189 143.28C366.409 141.607 367.519 139.447 367.519 136.8V136.59C367.519 134.01 366.533 131.954 364.559 130.42C364.366 130.274 364.173 130.137 363.979 130.01C364.433 129.39 364.776 128.714 365.009 127.98C365.263 127.307 365.659 126.7 366.199 126.16C367.186 125.207 368.349 124.73 369.689 124.73C370.463 124.73 371.133 125.004 371.699 125.55C372.266 126.097 372.549 126.777 372.549 127.59C372.549 128.404 372.259 129.09 371.679 129.65C371.093 130.217 370.393 130.5 369.579 130.5V136.16C372.226 136.16 374.503 135.33 376.409 133.67C378.316 132.017 379.269 129.99 379.269 127.59C379.269 125.19 378.333 123.17 376.459 121.53Z" fill="#8DC63E"/><path d="M380.329 109.7H371.229H366.889H336.979H335.709H324.969H323.909H310.089H309.039H279.819H278.759H265.419H264.369H262.779C262.779 107.194 261.889 105.05 260.109 103.27C258.322 101.49 256.176 100.6 253.669 100.6H241.919C240.972 100.6 240.499 100.124 240.499 99.1704V98.6404H233.769C233.769 100.754 234.512 102.554 235.999 104.04C237.479 105.52 239.279 106.26 241.399 106.26H253.669C254.342 106.26 254.909 106.49 255.369 106.95C255.829 107.41 256.059 107.974 256.059 108.64V109.7H231.129V115.36H244.729V121.71C244.729 124.11 245.576 126.15 247.269 127.83C248.962 129.504 251.009 130.34 253.409 130.34H254.199C254.846 130.34 255.462 130.28 256.049 130.16C256.016 131.867 255.392 133.417 254.179 134.81C252.926 136.244 251.436 136.96 249.709 136.96H246.849C245.116 136.96 243.622 136.244 242.369 134.81C241.116 133.384 240.492 131.787 240.499 130.02V119.6H233.769V129.55C233.769 133.15 235.049 136.227 237.609 138.78C240.169 141.34 243.249 142.62 246.849 142.62H249.709C253.302 142.62 256.379 141.34 258.939 138.78C261.499 136.227 262.779 133.15 262.779 129.55V121.19H256.059V122.08V122.24C256.059 123.087 255.872 123.707 255.499 124.1C255.132 124.487 254.682 124.68 254.149 124.68H253.409C252.882 124.68 252.422 124.494 252.029 124.12C251.642 123.754 251.449 123.127 251.449 122.24V115.36H264.369H265.419H269.779C267.932 118.007 267.009 121.274 267.009 125.16V129.65C267.009 133.077 268.006 135.964 269.999 138.31C271.992 140.657 274.772 142.094 278.339 142.62V136.96C277.032 136.714 275.939 136.087 275.059 135.08C274.172 134.074 273.729 132.617 273.729 130.71V124.1C273.729 121.56 274.322 119.477 275.509 117.85C276.689 116.23 278.126 115.4 279.819 115.36H281.939V136.37H288.659L298.129 127.48C298.729 127.66 299.222 128.104 299.609 128.81C300.002 129.517 300.199 130.327 300.199 131.24V142.62H306.919V131.24C306.919 128.627 305.992 126.387 304.139 124.52C302.286 122.647 300.052 121.71 297.439 121.71H295.539L288.659 128.21V115.36H309.039H310.089H313.049C312.136 116.947 311.679 118.73 311.679 120.71C311.679 122.577 312.156 124.394 313.109 126.16L316.129 131.46V132.35C316.129 133.73 315.696 134.93 314.829 135.95C313.962 136.977 312.736 137.49 311.149 137.49V143.15H312.109C314.962 143.15 317.502 142.09 319.729 139.97C321.809 137.924 322.849 135.154 322.849 131.66V129.76L319.459 123.72C319.039 122.947 318.759 122.234 318.619 121.58C318.472 120.927 318.399 120.284 318.399 119.65C318.399 118.484 318.822 117.477 319.669 116.63C320.516 115.784 321.559 115.36 322.799 115.36H323.909H324.969H327.079V142.62H333.809V115.36H335.709H336.979H366.889H371.229H380.329H381.389H383.499V142.62H390.229V115.36H393.399V109.7H381.389H380.329Z" fill="#8DC63E"/></g></g></g></g><defs><radialGradient id="paint0_radial_601_858" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(131.156 101.979) scale(33.157 33.157)"><stop stop-color="#FEFEFE" stop-opacity="0"/><stop offset="1" stop-color="#8DC63E"/></radialGradient></defs></svg><div id="me"><span id="name"></span><button id="exit">বের হব</button></div></header>
 <main id="ui">
@@ -140,7 +142,8 @@ var THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.m
 function makeScene(T, canvas, calm) {
   var W = 1, H = 1, tall = false;
   var R = 3.6, CZ = -4.6, BAYS = 7, BW = 1.25, STEP = 2 * Math.atan(BW / 2 / R);
-  var ROWS = [1.89, 1.12, .35], CELL = .72, SIGN = .21, BH = .54, BD = .36, EYE = 1.5; // ROWS: where the books of each shelf stand; CELL: open height of a shelf
+  var ROWS = [1.88, .5], CELL = 1.3, SIGN = .28, HALF = .51, BH = .54, BD = .36, EYE = 1.9; // two rows of tall niches, one niche for one list; HALF: height of the board across the middle of a niche
+  var FACE = { bay: 3, row: 0 }; // the niche that is a wall instead, with the founder's portrait
   var V = function (x, y, z) { return new T.Vector3(x, y, z); };
   var gl = new T.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' });
   gl.toneMapping = T.ACESFilmicToneMapping; gl.toneMappingExposure = 1.12;
@@ -155,20 +158,11 @@ function makeScene(T, canvas, calm) {
     if (rx) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry || rx); }
     return t;
   }
-  var poleT = paint(128, 512, function (g, w, h) { // bamboo: round, straw coloured, with its rings
-    g.fillStyle = '#b48d4e'; g.fillRect(0, 0, w, h);
-    for (var i = 0; i < 70; i++) { g.globalAlpha = .05 + rnd() * .12; g.fillStyle = rnd() > .5 ? '#7d5a26' : '#dcbc7c'; g.fillRect(rnd() * w, 0, .6 + rnd() * 2, h); }
-    g.globalAlpha = 1; [70, 330].forEach(function (y) { g.fillStyle = 'rgba(70,45,15,.75)'; g.fillRect(0, y, w, 5); g.fillStyle = 'rgba(240,215,160,.6)'; g.fillRect(0, y + 5, w, 5); });
-  }, 1, .55);
   var glowT = paint(256, 256, function (g, w) {
     var r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
     r.addColorStop(0, 'rgba(255,205,135,1)'); r.addColorStop(.35, 'rgba(255,170,85,.38)'); r.addColorStop(1, 'rgba(255,150,60,0)');
     g.fillStyle = r; g.fillRect(0, 0, w, w);
   });
-
-  var M = {
-    slat: new T.MeshStandardMaterial({ map: poleT, color: 0xd8b98a, roughness: .62, vertexColors: true })
-  };
 
   // ---------- one mesh out of many boxes ----------
   var FACES = [ // normal, right, up
@@ -257,7 +251,7 @@ function makeScene(T, canvas, calm) {
     return new T.ShaderMaterial({ uniforms: U, side: T.DoubleSide, transparent: !!leaf, toneMapped: false, fragmentShader: FRAG.replace(/HOLE/g, !!hole).replace(/LEAF/g, !!leaf),
       vertexShader: 'varying vec3 vW; ' + (leaf ? 'attribute vec3 rest; ' : '') + 'void main() { vW = ' + (leaf ? 'rest' : '(modelMatrix * vec4(position, 1.)).xyz') + '; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }' });
   }
-  var doors = [], outside = new T.Group(); scene.add(outside);
+  var doors = [], roof = null, outside = new T.Group(); scene.add(outside);
   (function () {
     var p = [], ix = []; // quads: four corners, in order
     function quad(a, b, c, d) { var n = p.length / 3; [a, b, c, d].forEach(function (v) { p.push(v[0], v[1], v[2]); }); ix.push(n, n + 1, n + 2, n, n + 2, n + 3); }
@@ -265,7 +259,7 @@ function makeScene(T, canvas, calm) {
     function wallZ(z, x0, x1, y0, y1) { quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]); }
     function wallX(x, z0, z1, y0, y1) { quad([x, y0, z0], [x, y0, z1], [x, y1, z1], [x, y1, z0]); }
     var house = [ // ground, floor slab, end walls
-      [flat, [-.5, -90, 90, 60, 1.7]], [flat, [-.5, -90, -12, 1.7, -17]], [flat, [-.5, 11.6, 90, 1.7, -17]], [flat, [0, -12, 11.6, 1.7, 0]],
+      [flat, [-.5, -90, 90, 60, 1.7]], [flat, [-.5, -90, -12, 1.7, -17]], [flat, [-.5, 11.6, 90, 1.7, -17]], [flat, [0, -12, 11.6, 1.7, -.06]], [flat, [0, -12, -11.15, -.06, -9.4]], [flat, [0, 10.95, 11.6, -.06, -9.4]],
       [wallZ, [1.7, -12, 11.6, -.5, 0]], [wallX, [-12, 1.7, -9.4, -.5, 0]], [wallX, [11.6, 1.7, -9.4, -.5, 0]], [wallX, [-11.2, 0, -9.4, 0, 4.2]], [wallX, [11, 0, -9.4, 0, 4.2]]];
     // the thatched roof, a slow wave: across it, height of the eave (z 1.8), of the ridge (z -4) and of the back
     [[-13, 4.4, 5, 4.3], [-9.5, 4.8, 5.7, 4.5], [-5, 4.4, 5.1, 4.4], [-1.6, 3.9, 4.3, 4.3], [3, 3.9, 4.3, 4.3], [9.4, 4.6, 4.7, 4.4], [12, 4.3, 4.3, 4.2]].forEach(function (b, i, L) {
@@ -273,7 +267,7 @@ function makeScene(T, canvas, calm) {
       house.push([quad, [[a[0], a[1], 1.8], [b[0], b[1], 1.8], [b[0], b[2], -4], [a[0], a[2], -4]]], [quad, [[a[0], a[2], -4], [b[0], b[2], -4], [b[0], b[3], -9.4], [a[0], a[3], -9.4]]],
         [quad, [[a[0], a[1] - .45, 1.8], [b[0], b[1] - .45, 1.8], [b[0], b[1], 1.8], [a[0], a[1], 1.8]]], [quad, [[a[0], a[1] - .45, 1.8], [b[0], b[1] - .45, 1.8], [b[0], b[1] - .3, 0], [a[0], a[1] - .3, 0]]]);
     });
-    function near() { house.forEach(function (q) { q[0].apply(null, q[1]); }); mesh(lit()); }
+    var plain = house.splice(0, 11); function near() { plain.forEach(function (q) { q[0].apply(null, q[1]); }); mesh(lit()); house.forEach(function (q) { q[0].apply(null, q[1]); }); roof = mesh(lit()); }
     var hills = [[-17, -.5], [-22, 5], [-32, 14], [-38, 18.5], [-67, 24], [-77, 33], [-102, 52], [-125, 95], [-125, 220]];
     hills.forEach(function (h, i) { if (i) { var g = hills[i - 1]; quad([-260, g[1], g[0]], [260, g[1], g[0]], [260, h[1], h[0]], [-260, h[1], h[0]]); } });
     function mesh(mat) { var g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(ix); var m = new T.Mesh(g, mat); m.frustumCulled = false; outside.add(m); p = []; ix = []; return m; }
@@ -302,40 +296,134 @@ function makeScene(T, canvas, calm) {
   // ---------- the reading room ----------
   // The same idea inside: the room is plain shapes, and a photograph of it is shone back on them from ROOM.at.
   // The picture was made from this very room drawn in plain colours (open the page with ?bare, see README).
-  var ROOM = { url: 'img/room.webp', at: [0, 1.62, 1.5], fx: .8321, fy: 1.1095 };
+  var ROOM = { url: 'img/room.webp', at: [0, 1.9, -1.1], fx: .588, fy: .784 };
   var bayM = [], bayA = [], END = STEP * (BAYS / 2), room = new T.Group(), bare = /[?&]bare/.test(location.search); scene.add(room);
   function spotOn(a) { return new T.Matrix4().makeRotationY(-a).setPosition(Math.sin(a) * R, 0, CZ - Math.cos(a) * R); }
   (function () {
-    var w = new Boxes(), sl = new Boxes(), i, k, clay = [.74, .48, .30], timber = [.42, .26, .14], deep = [.62, .39, .25], sand = [.80, .62, .44];
+    var w = new Boxes(), i, k, clay = [.74, .48, .30], timber = [.42, .26, .14], deep = [.62, .39, .25], sand = [.80, .62, .44];
     function tint(from, c) { for (var j = from; j < w.c.length; j += 3) { w.c[j] *= c[0]; w.c[j + 1] *= c[1]; w.c[j + 2] *= c[2]; } }
     function box(c, m, x, y, z, a, b, d, l) { var n = w.c.length; w.add(m, x, y, z, a, b, d, l); tint(n, c); }
     for (i = 0; i < BAYS; i++) {
       var a = (i - (BAYS - 1) / 2) * STEP, m = spotOn(a); bayA.push(a); bayM.push(m);
-      box(clay, m, 0, .15, -.2, BW + .02, .3, .46, .9);                                                     // the earth bench the shelves stand on
-      [-.025, .745, 1.515, 2.285].forEach(function (y) { box(timber, m, 0, y + .35, -.2, BW, .05, .42, 1.1); });
-      [-1, 1].forEach(function (s) { box(clay, m, s * (BW / 2 - .02), 1.48, -.2, .05, 2.36, .43, .95); });
-      box(clay, m, 0, 2.75, -.19, BW + .03, .19, .46);
-      ROWS.forEach(function (y) {
+      box(clay, m, 0, .23, -.2, BW + .02, .46, .46, .9);
+      box(sand, m, 0, .17, .24, BW - .02, .34, .5, 1); box([.93, .86, .74], m, 0, .38, .22, BW - .03, .08, .44);  // an earth seat along the wall, with a mattress
+      [[.475, .05], [1.84, .085], [3.21, .06]].forEach(function (y) { box(timber, m, 0, y[0], -.2, BW, y[1], .42, 1.1); });
+      [-1, 1].forEach(function (s) { box(clay, m, s * (BW / 2 - .02), 1.84, -.2, .05, 2.76, .43, .95); });
+      box(clay, m, 0, 3.32, -.19, BW + .03, .19, .46);
+      ROWS.forEach(function (y, r) {
+        if (i === FACE.bay && r === FACE.row) return box([.80, .54, .35], m, 0, y + CELL / 2, -.1, BW, CELL, .2);
         box(deep, m, 0, y + CELL / 2, -.405, BW, CELL, .02); box(timber, m, 0, y + CELL - SIGN / 2, 0, BW - .05, SIGN, .02, .8); // the board the list's name is on
+        box(timber, m, 0, y + HALF - .0125, -.2, BW - .04, .025, .38, 1.2);
         box([1.6, 1.25, .8], m, 0, y + CELL - SIGN - .008, -.03, BW - .1, .014, .02);
       });
-      box(sand, m, 0, 2.95, -.42, BW + .32, .26, .06);                                 // wall, then a band of windows to the hills
-      box([.42, .62, .55], m, 0, 3.5, -.45, BW + .32, .9, .02); box(timber, m, -BW / 2 - .06, 3.5, -.4, .07, .9, .07, .7);
-      box(sand, m, 0, 4.06, -.42, BW + .32, .26, .06);
+      box(sand, m, 0, 3.5, -.42, BW + .32, .22, .06);                                  // wall, then a band of windows to the hills
+      box([.42, .62, .55], m, 0, 4.02, -.45, BW + .32, .86, .02); box(sand, m, -BW / 2 - .06, 4.02, -.4, .16, .86, .07, .9);
+      box(sand, m, 0, 4.6, -.42, BW + .32, .34, .06);
     }
-    // past the last shelves: a screen of bamboo poles
-    [-1, 1].forEach(function (s) { for (k = 0; k < 30; k++) { var m2 = spotOn(s * (END + .012 + k * .034)); sl.add(m2, 0, 2.1, -.12, .07, 4.2, .12, .55 + (k % 3) * .08); } for (k = 0; k < 4; k++) sl.add(spotOn(s * (END + .13 + k * .27)), 0, 2.1, -.3, 1.05, 4.2, .05, .16); });
-    for (k = 0; k < 28; k++) box([.78, .62, .36], null, -5.4 + k * .4, 4.2, -4.6, .385, .04, 9.6, .8 + (k % 3) * .1);
-    box([.3, .2, .12], null, 0, 4.24, -4.6, 11.4, .03, 9.6);
-    box([.60, .38, .25], null, 0, -.02, -4.6, 11.4, .04, 9.4);
+    // past the last niches the earth wall goes on round the room
+    [-1, 1].forEach(function (s) { for (k = 0; k < 5; k++) box(clay, spotOn(s * (END + .15 + k * .3)), 0, 2.38, -.17, 1.13, 4.76, .3, 1 - k * .04); });
+    for (k = 0; k < 10; k++) box([.3, .19, .1], null, -4.95 + k * 1.1, 4.62, -4.6, .16, .2, 9.6);   // dark beams under a ceiling of bamboo
+    for (k = 0; k < 24; k++) box([.80, .64, .38], null, 0, 4.76, -9.2 + k * .4, 11.4, .04, .385, .8 + (k % 3) * .1);
+    box([.50, .30, .18], null, 0, -.026, -4.72, 11.4, .04, 9.36);
+    for (k = 0; k < 4; k++) box([.36, .2, .1], new T.Matrix4().makeRotationY(k * Math.PI / 4).setPosition(0, 0, -5.1), 0, .2, 0, 1.24, .4, .515); // a low round table
     var mat = bare ? new T.MeshBasicMaterial({ vertexColors: true }) : new T.ShaderMaterial({ toneMapped: false, uniforms: { t: { value: roomPic() }, tN: { value: noiseT }, at: { value: V(ROOM.at[0], ROOM.at[1], ROOM.at[2]) }, k: { value: new T.Vector2(ROOM.fx, ROOM.fy) } },
       vertexShader: 'varying vec3 vW; void main() { vW = (modelMatrix * vec4(position, 1.)).xyz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-      fragmentShader: 'varying vec3 vW; uniform sampler2D t, tN; uniform vec3 at; uniform vec2 k; void main() { if (cameraPosition.z > 6.5 && vW.y > 3.6) discard; float d = max(at.z - vW.z, .05); vec2 q = vec2(.5 + k.x * (vW.x - at.x) / d, .5 + k.y * (vW.y - at.y) / d); vec3 c = texture2D(t, clamp(q, .002, .998)).rgb; vec2 p = vec2(vW.x + vW.z * .7, vW.y + vW.z * .3) * 2.1; float n = texture2D(tN, p).g * .45 + texture2D(tN, p * 3.3).b * .55; c *= 1. + (n - .5) * .34 * smoothstep(4.4, 1.6, distance(vW, cameraPosition)); gl_FragColor = vec4(c, 1.);\n#include <colorspace_fragment>\n}' });
-    w.mesh(mat, room); sl.mesh(bare ? new T.MeshBasicMaterial({ color: 0xb08a4c, vertexColors: true }) : M.slat, room);
+      fragmentShader: 'varying vec3 vW; uniform sampler2D t, tN; uniform vec3 at; uniform vec2 k; void main() { if (cameraPosition.z > 6.5 && vW.y > 3.4) discard; float d = max(at.z - vW.z, .05); vec2 q = vec2(.5 + k.x * (vW.x - at.x) / d, .5 + k.y * (vW.y - at.y) / d); vec3 c = texture2D(t, clamp(q, .002, .998)).rgb; vec2 e = min(q, 1. - q); vec2 f = abs(mod(vW.xz + vec2(.3, .2), 2.4) - 1.2); vec2 fp = vec2(-2.15 + f.x, -5.55 + f.y); float fd = at.z - fp.y; float wp = .004 + .022 * abs(fract(vW.z * .8) * 2. - 1.); vec3 off = vW.y < .03 ? texture2D(t, vec2(.5 + k.x * fp.x / fd, .5 - k.y * at.y / fd)).rgb : vW.y > 4.5 ? vec3(.13, .075, .032) : texture2D(t, vec2(vW.x < 0. ? wp : 1. - wp, clamp(.5 + k.y * (vW.y - at.y) / 4.55, .1, .96))).rgb; c = mix(off, c, smoothstep(-.002, .03, min(e.x, e.y))); vec2 p = vec2(vW.x + vW.z * .7, vW.y + vW.z * .3) * 2.1; float n = texture2D(tN, p).g * .45 + texture2D(tN, p * 3.3).b * .55; c *= 1. + (n - .5) * .34 * smoothstep(4.4, 1.6, distance(vW, cameraPosition)); gl_FragColor = vec4(c, 1.);\n#include <colorspace_fragment>\n}' });
+    w.mesh(mat, room);
   })();
   function roomPic() {
     var t = new T.TextureLoader(); ready.room = new Promise(function (ok, no) { texOf.room = t.load(ROOM.url, function (x) { gl.initTexture(x); ok(); }, undefined, no); });
     texOf.room.colorSpace = T.SRGBColorSpace; texOf.room.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy()); return texOf.room;
+  }
+
+  // ---------- signboards and the founder's portrait ----------
+  function pic(url) { var t = new T.TextureLoader().load(url, function (x) { gl.initTexture(x); stamp++; }); t.colorSpace = T.SRGBColorSpace; t.anisotropy = gl.capabilities.getMaxAnisotropy(); return t; }
+  var boardT = pic('img/board.webp'), postM = new T.MeshBasicMaterial({ color: 0x4a2f1b, toneMapped: false, blending: T.CustomBlending, depthTest: false, depthWrite: false });
+  // over: far away behind everything, so it is painted before the library and before a book in the hand
+  function board(w, h, over) { // one photographed plank; its carved ends keep their shape at any length
+    var g = new T.PlaneGeometry(w, h, 3, 1), p = g.attributes.position, uv = g.attributes.uv, e = h * .2;
+    for (var i = 0; i < 8; i++) { var c = i % 4, X = [-w / 2, -w / 2 + e, w / 2 - e, w / 2][c]; p.setX(i, X); uv.setX(i, [0, .039, .961, 1][c]); }
+    return new T.Mesh(g, new T.MeshBasicMaterial({ map: boardT, toneMapped: false, transparent: !over, blending: over ? T.CustomBlending : T.NormalBlending, depthTest: !over, depthWrite: !over }));
+  }
+  var SIGNW = 7.6, SIGNH = 1.2, sign = new T.Group(); outside.add(sign); sign.position.set(0, 4.95, 2);
+  (function () {
+    var b = new Boxes(); [-2.7, 2.7].forEach(function (x) { b.add(null, x, -.75, -.12, .16, 1.2, .16); }); b.add(null, 0, 0, -.09, SIGNW - .06, SIGNH - .06, .14);
+    b.mesh(new T.MeshBasicMaterial({ color: 0x3a2414, toneMapped: false, transparent: true }), sign); sign.add(board(SIGNW, SIGNH));
+  })();
+  // the five houses behind the library, each with its name over the roof: middle of the board, its width, the roof's top (in the picture)
+  var HOMES = {
+    wide: [[683, 302, 100, 327, 'আসিফ ভাইয়ের বাড়ি'], [832, 302, 176, 329, 'মাহমুদুল হাসান সোহাগ ভাইয়ের বাড়ি'], [1040, 288, 100, 315, 'ইমরান ভাইয়ের বাড়ি'], [1132, 328, 100, 347, 'সাকিব ভাইয়ের বাড়ি'], [1235, 288, 100, 315, 'নাবিল ভাইয়ের বাড়ি']],
+    tall: [[245, 507, 104, 535, 'আসিফ ভাইয়ের বাড়ি', 42], [318, 455, 142, 486, 'ইমরান ভাইয়ের বাড়ি'], [406, 510, 104, 540, 'সাকিব ভাইয়ের বাড়ি', 42], [484, 462, 142, 493, 'নাবিল ভাইয়ের বাড়ি'], [574, 508, 124, 541, 'মাহমুদুল হাসান সোহাগ ভাইয়ের বাড়ি', 46]]
+  };
+  var homes = {}, homeH = { wide: 24, tall: 31 };
+  Object.keys(HOMES).forEach(function (k) {
+    var S = SHOTS[k], z = -20, d = S.at[2] - z, u = d / S.f, g = homes[k] = new T.Group(); outside.add(g); g.L = [];
+    HOMES[k].forEach(function (q) {
+      var x = S.at[0] + (q[0] - S.vp[0]) * u, y = S.at[1] - (q[1] - S.vp[1]) * u, w = q[2] * u, h = (q[5] || homeH[k]) * u, drop = (q[3] + 5 - q[1]) * u;
+      [-1, 1].forEach(function (s) { var m = new T.Mesh(new T.PlaneGeometry(2.2 * u, drop), postM); m.position.set(x + s * w * .34, y - drop / 2, z); m.renderOrder = -1.6; g.add(m); });
+      var b = board(w, h, true); b.position.set(x, y, z + .05); b.renderOrder = -1.5; g.add(b); g.L.push({ at: new T.Matrix4().makeTranslation(x, y, z + .06), w: w, h: h, t: q[4] });
+    });
+  });
+  var FW = .8, FH = 1, faceAt = new T.Matrix4().multiplyMatrices(bayM[FACE.bay], new T.Matrix4().makeTranslation(0, ROWS[FACE.row] + .73, .03)), nameAt = new T.Matrix4().multiplyMatrices(bayM[FACE.bay], new T.Matrix4().makeTranslation(0, ROWS[FACE.row] + .095, .036));
+  if (!bare) (function () { // a carved teak frame, a cream mount, the photograph, and a name plate under it
+    var g = new T.Group(); g.applyMatrix4(faceAt); room.add(g); var wood = new T.MeshStandardMaterial({ color: 0x2b1609, roughness: .42, envMapIntensity: .8 }), gold = new T.MeshStandardMaterial({ color: 0xc08a3c, roughness: .38, metalness: .55, envMapIntensity: 1.3 }), b = new Boxes(), i = new Boxes(), e = .07;
+    b.add(null, 0, 0, -.004, FW, FH, .06); b.mesh(wood, g);
+    var grain = new T.MeshBasicMaterial({ map: boardT, toneMapped: false }); [[0, 1, FW], [0, -1, FW], [1, 0, FH - 2 * e], [-1, 0, FH - 2 * e]].forEach(function (q, n) { // four strips cut from the middle of it
+      var p = new T.PlaneGeometry(q[2], e), uv = p.attributes.uv, k; for (k = 0; k < 4; k++) uv.setXY(k, .1 + n * .1 + uv.getX(k) * .4, .3 + uv.getY(k) * .28);
+      var m = new T.Mesh(p, grain); m.position.set(q[0] * (FW - e) / 2, q[1] * (FH - e) / 2, .028); m.rotation.z = q[0] ? Math.PI / 2 : 0; g.add(m); });
+    var iw = FW - 2 * e, ih = FH - 2 * e, t = .012; i.add(null, 0, ih / 2 - t / 2, .012, iw, t, .05); i.add(null, 0, -ih / 2 + t / 2, .012, iw, t, .05); i.add(null, -iw / 2 + t / 2, 0, .012, t, ih, .05); i.add(null, iw / 2 - t / 2, 0, .012, t, ih, .05); [1, -1].forEach(function (s) { i.add(null, 0, s * (FH / 2 - .004), .012, FW + .008, .012, .072); i.add(null, s * (FW / 2 - .004), 0, .012, .012, FH, .072); }); i.mesh(gold, g);
+    var mount = new T.Mesh(new T.PlaneGeometry(iw, ih), new T.MeshBasicMaterial({ color: 0xefe3c8, toneMapped: false })); mount.position.z = .0285; g.add(mount);
+    var ph = ih - .1, photoM = new T.Mesh(new T.PlaneGeometry(ph * .8, ph), new T.MeshBasicMaterial({ map: pic('img/founder.webp'), toneMapped: false })); photoM.position.z = .0295; g.add(photoM);
+    var p = board(1.06, .16); p.applyMatrix4(nameAt); room.add(p);
+    var sh = new T.Mesh(new T.PlaneGeometry(FW * 1.35, FH * 1.28), new T.MeshBasicMaterial({ map: paint(128, 128, function (c, w) { var q = c.createRadialGradient(w / 2, w / 2, w * .25, w / 2, w / 2, w * .5); q.addColorStop(0, 'rgba(20,8,0,.75)'); q.addColorStop(1, 'rgba(20,8,0,0)'); c.fillStyle = q; c.fillRect(0, 0, w, w); }), transparent: true, depthWrite: false, toneMapped: false })); sh.position.set(.015, -.03, -.024); g.add(sh);
+  })();
+
+  // ---------- words ----------
+  // Every name in the place is written by the browser itself on a clear sheet over the 3D, straight at the screen's own
+  // sharpness, in every frame. So no name is ever a stretched picture, however close the visitor goes.
+  var sheet = document.getElementById('ink'), pen = sheet.getContext('2d'), VP = new T.Matrix4(), p0 = V(0, 0, 0), p1 = V(0, 0, 0), p2 = V(0, 0, 0), SANS = '700 $px "Anek Bangla", sans-serif', inkK = 1, used = false;
+  function lay(m, x, y, z, w, h) { // from now on the pen writes on this spot of the world, 1000 units to a metre; false if it cannot be seen
+    p0.set(x, y, z).applyMatrix4(m); p1.set(x + w / 2, y, z).applyMatrix4(m); p2.set(x, y - h / 2, z).applyMatrix4(m);
+    var o = V(x - w / 2, y, z).applyMatrix4(m), u = V(x, y + h / 2, z).applyMatrix4(m); [p0, p1, p2, o, u].forEach(function (q) { q.w = VP.elements[3] * q.x + VP.elements[7] * q.y + VP.elements[11] * q.z + VP.elements[15]; });
+    if (Math.min(p0.w, p1.w, p2.w, o.w, u.w) < .05) return false;
+    var X = sheet.width / 2, Y = sheet.height / 2; [p0, p1, p2, o, u].forEach(function (q) { q.applyMatrix4(VP); q.x = X + q.x * X; q.y = Y - q.y * Y; });
+    if (Math.max(p1.x, o.x) < 0 || Math.min(p1.x, o.x) > 2 * X || Math.max(p2.y, u.y) < 0 || Math.min(p2.y, u.y) > 2 * Y) return false;
+    var a = w * 1000, b = h * 1000; pen.setTransform((p1.x - o.x) / a, (p1.y - o.y) / a, (p2.x - u.x) / b, (p2.y - u.y) / b, (o.x + p1.x) / 2, (o.y + p1.y) / 2); return true;
+  }
+  function put(f, y) { f.L.forEach(function (l, i) { pen.fillText(l, 0, y + (i - (f.L.length - 1) / 2) * f.s * 1.02 + f.s * .07); }); }
+  function sizes(a, b) { var o = []; for (var i = a; i >= b; i -= Math.max(1, Math.round(i * .05))) o.push(i); return o; }
+  function carved(f, y, h) { pen.font = SANS.replace('$', f.s); pen.fillStyle = 'rgba(18,8,2,.75)'; put(f, y + h * .018); pen.fillStyle = '#ffeccb'; put(f, y); }
+  function words(q, w, h, key) { if (!q[key]) { pen.save(); pen.setTransform(1, 0, 0, 1, 0, 0); q[key] = fit(pen, q.t, SANS, w * 1000 * .9, h * 1000 * .74, sizes(Math.round(h * 1000 * .62), Math.round(h * 1000 * .2)), 1.02); pen.restore(); } return q[key]; }
+  var signQ = { t: 'অন্যরকম উদ্যোক্তা লাইব্রেরি', at: new T.Matrix4().makeTranslation(0, 4.95, 2.01) }, nameQ = [{ t: 'মাহমুদুল হাসান সোহাগ' }, { t: 'প্রতিষ্ঠাতা, অন্যরকম উদ্যোক্তা' }];
+  var signK = 1; function fade() { var z = cam.position.z; signK = 1 - ramp(28, 21, z) * ramp(12.5, 16.5, z); var near = z < 18.7; sign.scale.setScalar(tall ? near ? .62 : 1.4 : 1.12); sign.position.y = tall ? near ? 4.75 : 5.15 : 5.02; sign.updateMatrix(); signQ.at.copy(sign.matrix); if (outside.visible) [sign, homes.wide, homes.tall].forEach(function (g) { g.children.forEach(function (o) { o.material.opacity = g === sign ? signK : 1 - OUT.dive.value; }); }); } // the boards go into the cloud together with their words
+  function write() {
+    var full = Math.min(3, inkK), w = Math.round(W * full), h = Math.round(H * full); if (sheet.width !== w || sheet.height !== h) { sheet.width = w; sheet.height = h; } else if (used) { pen.setTransform(1, 0, 0, 1, 0, 0); pen.clearRect(0, 0, w, h); }
+    used = true; pen.textAlign = 'center'; pen.textBaseline = 'middle'; VP.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); var z = cam.position.z, out = 1 - OUT.dive.value;
+    if (inside < 1) {
+      if (z > 2.3 && signK > .01) { pen.globalAlpha = signK; if (lay(signQ.at, 0, 0, .01, SIGNW, SIGNH)) carved(words(signQ, SIGNW, SIGNH, 'f'), 0, SIGNH * 1000); }
+      var g = homes[tall ? 'tall' : 'wide']; if (g.visible && out > .01) { pen.globalAlpha = out; g.L.forEach(function (q) { if (lay(q.at, 0, 0, 0, q.w, q.h)) carved(words(q, q.w * 1.04, q.h * 1.12, 'f'), 0, q.h * 1000); }); }
+    }
+    var a = inside >= 1 ? 1 : inside > 0 ? 1 - ramp(-.9, .3, z) : 0;
+    if (a > .01) {
+      pen.globalAlpha = a;
+      plates.forEach(function (q) {
+        if (!lay(q.at, 0, 0, .001, BW - .07, SIGN - .015)) return; if (!q.f) { pen.save(); pen.setTransform(1, 0, 0, 1, 0, 0); q.f = fit(pen, q.bn, SANS, 1050, 230, sizes(q.en ? 150 : 180, 70), 1); if (q.en) q.g = fit(pen, q.en, '600 $px "Anek Bangla", sans-serif', 1060, 80, sizes(62, 30), 1); pen.restore(); }
+        pen.fillStyle = '#fff8e6'; pen.font = SANS.replace('$', q.f.s); put(q.f, q.en ? -40 : 8); if (q.en) { pen.fillStyle = '#ffedc8'; pen.font = '600 ' + q.g.s + 'px "Anek Bangla", sans-serif'; put(q.g, 86); }
+      });
+      B.forEach(function (b) {
+        if (!b.here || b.held || !lay(bayM[b.bay], b.x, b.y, -.019 + b.pull, b.hh, b.th)) return; if (!b.f) { pen.save(); pen.setTransform(1, 0, 0, 1, 0, 0); b.f = fit(pen, short(b.t), SANS, b.hh * 1000 - b.th * 560, b.th * 940, sizes(Math.round(b.th * 600), 22), 1.02); pen.restore(); }
+        pen.fillStyle = b.ink[1]; pen.font = SANS.replace('$', b.f.s); put(b.f, 0);
+      });
+      if (lay(nameAt, 0, 0, .002, 1.06, .16)) nameQ.forEach(function (q, i) { pen.font = (i ? '600 38' : '700 60') + 'px "Anek Bangla", sans-serif'; pen.fillStyle = i ? '#f0cf97' : '#ffeccb'; pen.fillText(q.t, 0, i ? 40 : -18); });
+    }
+    if (hero) { // the book in the visitor's hand is in front of all words
+      var P = []; hero.m.updateMatrixWorld(); [-1, 1].forEach(function (i) { [-1, 1].forEach(function (j) { [-1, 1].forEach(function (k) { var q = V(i * hero.th / 2, j * BH / 2, k * BD / 2).applyMatrix4(hero.m.matrixWorld).project(cam); P.push([(q.x + 1) / 2 * w, (1 - q.y) / 2 * h]); }); }); });
+      P.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }); var hull = []; [P, P.slice().reverse()].forEach(function (L) { var from = hull.length; L.forEach(function (q) { while (hull.length >= from + 2) { var a = hull[hull.length - 2], b = hull[hull.length - 1]; if ((b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0]) > 0) break; hull.pop(); } hull.push(q); }); hull.pop(); });
+      pen.setTransform(1, 0, 0, 1, 0, 0); pen.globalAlpha = 1; pen.globalCompositeOperation = 'destination-out'; pen.beginPath(); hull.forEach(function (q, i) { pen[i ? 'lineTo' : 'moveTo'](q[0], q[1]); }); pen.closePath(); pen.fill(); pen.globalCompositeOperation = 'source-over';
+      var face = new T.Matrix4().makeBasis(V(0, 0, -1), V(0, 1, 0), V(1, 0, 0)).setPosition(hero.th / 2, 0, 0).premultiply(hero.m.matrixWorld), n = V(0, 0, 0).setFromMatrixColumn(face, 2), to = V(0, 0, 0).setFromMatrixPosition(face).sub(cam.position);
+      if (hero.b.cover && n.dot(to) < 0 && lay(face, 0, 0, .001, BD, BH)) { var q = BD * 1000 / 640; pen.scale(q, q); pen.translate(-320, -480); pen.textAlign = 'left'; pen.textBaseline = 'alphabetic'; pen.fillStyle = hero.b.ink[1]; hero.b.cover.forEach(function (l) { pen.font = l[2]; pen.globalAlpha = l[3] * (hero.ghost ? .8 : 1); pen.fillText(l[0], 62, l[1]); }); }
+    }
+    pen.globalAlpha = 1;
   }
 
   // ---------- lights ----------
@@ -364,7 +452,7 @@ function makeScene(T, canvas, calm) {
   function listOf(g) { var k = /^HG\s*(\d+)/.exec(g), n = k ? 'HG ' + ('0' + k[1]).slice(-2) : /^General/.test(g) ? 'General' : /^Not yet/.test(g) ? 'other' : ''; var L = LISTS[n]; return { ink: L ? L[0] : '#46525c', bn: L ? L[1] : g, en: k ? g.replace(/\s+-\s+/, '  ') : '' }; }
   function mix(a, b, k) { return '#' + [1, 3, 5].map(function (i) { return ('0' + Math.round(parseInt(a.substr(i, 2), 16) * (1 - k) + parseInt(b.substr(i, 2), 16) * k).toString(16)).slice(-2); }).join(''); }
   function inks(c, i) { return i === 0 ? [c, '#fff6e2'] : i === 1 ? [mix(c, '#f7ecd4', .82), mix(c, '#120c06', .55)] : [mix(c, '#140d08', .34), '#fbeed2']; }
-  var B = [], byId = {}, piles = [], secs = {}, group = null, mesh = null, sig = '';
+  var B = [], byId = {}, piles = [], plates = [], secs = {}, group = null, mesh = null, sig = '';
   function hash(s) { var h = 7; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
   function wrap(g, text, max) {
     var out = [], line = ''; text.split(/\s+/).forEach(function (w) { var t = line ? line + ' ' + w : w; if (line && g.measureText(t).width > max) { out.push(line); line = w; } else line = t; }); out.push(line); return out;
@@ -378,13 +466,13 @@ function makeScene(T, canvas, calm) {
     var s = sizes[sizes.length - 1], n = Math.max(1, Math.floor(h / (s * lead))); L = L.slice(0, n); L[n - 1] = L[n - 1].replace(/\s*\S*$/, '') + '…'; return { L: L, s: s };
   }
   function short(t) { var a = t.split(/[:(]/)[0].trim(); return a.length > 3 ? a : t; }
-  function spine(g, b, x, y, w, h) { // the book lies flat, so its name reads straight
+  function spine(g, b, x, y, w, h, words) { // the book lies flat, so its name reads straight
     var c = b.ink, k = h / 100;
     g.save(); g.translate(x, y); g.beginPath(); g.rect(0, 0, w, h); g.clip();
     g.fillStyle = c[0]; g.fillRect(0, 0, w, h);
     var r = g.createLinearGradient(0, 0, 0, h); r.addColorStop(0, 'rgba(255,255,255,.2)'); r.addColorStop(.22, 'rgba(255,255,255,.04)'); r.addColorStop(.75, 'rgba(0,0,0,0)'); r.addColorStop(1, 'rgba(0,0,0,.34)'); g.fillStyle = r; g.fillRect(0, 0, w, h);
     g.fillStyle = c[1]; g.globalAlpha = .7; var e = 13 * k, t = b.h % 2 ? 3 * k : 6 * k; g.fillRect(e, 0, t, h); g.fillRect(w - e - t, 0, t, h);
-    g.globalAlpha = 1; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.globalAlpha = 1; if (!words) return g.restore(); g.textAlign = 'center'; g.textBaseline = 'middle';
     var f = fit(g, short(b.t), '700 $px "Anek Bangla", sans-serif', w - 58 * k, h * .92, [58, 52, 47, 43, 40, 37, 34, 31, 28, 25].map(function (s) { return Math.round(s * k); }), 1.02);
     f.L.forEach(function (l, i) { g.fillText(l, w / 2, h / 2 + (i - (f.L.length - 1) / 2) * f.s * 1.02 + f.s * .07); });
     g.restore();
@@ -393,38 +481,25 @@ function makeScene(T, canvas, calm) {
   function settle(now) {
     piles.forEach(function (p) { var y = p.y; for (var i = p.L.length - 1; i >= 0; i--) { var b = p.L[i]; b.to = y + b.th / 2; if (b.slot) y += b.th + .0015; if (now) b.y = b.to; } });
   }
-  // which lists go in which bay: a list never leaves its bay, and the fullest lists get the extra shelves
-  function plan(names, by) {
-    var share = names.map(function () { return 1; });
-    function pack(sh) {
-      var left = [], at = [], i; for (i = 0; i < BAYS; i++) left.push(ROWS.length);
-      var ord = sh.map(function (n, i) { return i; }).sort(function (a, b) { return sh[b] - sh[a] || a - b; });
-      return ord.every(function (i) { for (var j = 0; j < BAYS; j++) if (left[j] >= sh[i]) { left[j] -= sh[i]; at[i] = j; return true; } return false; }) ? at : null;
-    }
-    var at = pack(share), full = {};
-    for (;;) { var best = -1; names.forEach(function (n, i) { var v = by[n].length / share[i]; if (!full[i] && share[i] < ROWS.length && v > 4 && (best < 0 || v > by[names[best]].length / share[best])) best = i; }); if (best < 0) break; share[best]++; var p = pack(share); if (p) at = p; else { share[best]--; full[best] = 1; } }
-    var bays = []; names.forEach(function (n, i) { (bays[at[i]] = bays[at[i]] || []).push(i); });
-    bays = bays.filter(Boolean).sort(function (a, b) { return a[0] - b[0]; }); var out = [], skip = Math.floor((BAYS - bays.length) / 2);
-    bays.forEach(function (b, j) { var row = 0; b.forEach(function (i) { var L = by[names[i]], n = share[i]; for (var q = 0; q < n; q++) out.push({ g: names[i], bay: j + skip, row: row++, L: L.slice(Math.round(q * L.length / n), Math.round((q + 1) * L.length / n)) }); }); });
-    return out;
-  }
+  // one list, one niche: down each bay in turn, past the portrait
+  function cells() { var c = []; for (var b = 0; b < BAYS; b++) for (var r = 0; r < ROWS.length; r++) if (b !== FACE.bay || r !== FACE.row) c.push({ bay: b, row: r }); return c; }
   function setBooks(list) {
     var s = list.map(function (b) { return b.id + b.t + b.g; }).join('|');
     if (s === sig) { list.forEach(function (b) { var o = byId[b.id]; if (o) { o.here = b.free > 0; if (!o.held) o.slot = o.here; } }); settle(); redraw(); return; }
-    sig = s; if (group) { scene.remove(group); mesh.geometry.dispose(); mesh.material.forEach(function (m) { m.map.dispose(); m.dispose(); }); }
+    sig = s; if (group) { scene.remove(group); mesh.geometry.dispose(); group.children.forEach(function (o) { if (o !== mesh && o.material.map) { o.material.map.dispose(); o.material.dispose(); o.geometry.dispose(); } }); mesh.material.forEach(function (m) { m.map.dispose(); m.dispose(); }); }
     group = new T.Group(); scene.add(group); B = []; byId = {}; piles = [];
     var by = {}, names = []; list.forEach(function (b) { if (!by[b.g]) { by[b.g] = []; names.push(b.g); } by[b.g].push(b); });
     names.sort(function (a, b) { var x = /^HG/.test(a), y = /^HG/.test(b); return x === y ? (a < b ? -1 : 1) : x ? -1 : 1; });
-    while (names.length > BAYS * ROWS.length) { var few = names.pop(), into = names[names.length - 1]; by[into] = by[into].concat(by[few]); } // more lists than shelves: the last ones share
-    var slots = plan(names, by); secs = {}; slots.forEach(function (l) { var a = listOf(l.g), o = secs[l.g] = secs[l.g] || { name: a.bn, ink: a.ink, bay: l.bay, ys: [] }; o.ys.push(ROWS[l.row] + CELL / 2); });
+    var room4 = cells(); while (names.length > room4.length) { var few = names.pop(), into = names[names.length - 1]; by[into] = by[into].concat(by[few]); } // more lists than niches: the last ones share
+    var slots = names.map(function (g, i) { return { g: g, bay: room4[i].bay, row: room4[i].row, L: by[g] }; }); secs = {}; slots.forEach(function (l) { var a = listOf(l.g); secs[l.g] = { name: a.bn, ink: a.ink, bay: l.bay, y: ROWS[l.row] + CELL / 2 }; });
 
     // the names are painted large, on as many sheets as they need, so they stay sharp close up
     var small = Math.min(innerWidth, innerHeight) < 700, cols = !small && (window.devicePixelRatio || 1) > 1.6 ? 2 : 3, cw = Math.floor(2040 / cols), ch = Math.ceil(cw * .27), per = cols * Math.floor(2040 / ch), pages = [];
     function page(i) { if (!pages[i]) { var c = document.createElement('canvas'); c.width = c.height = 2048; pages[i] = c.getContext('2d'); pages[i].fillStyle = '#fff'; pages[i].fillRect(2040, 2040, 8, 8); } return pages[i]; }
     slots.forEach(function (sl) {
-      var n = sl.L.length, two = n > 4, deep = two ? Math.ceil(n / 2) : n, th = Math.min(.122, (CELL - SIGN - .03) / Math.max(1, deep)), c = listOf(sl.g).ink, y = ROWS[sl.row];
-      [0, 1].forEach(function (k) {
-        var L = two ? (k ? sl.L.slice(deep) : sl.L.slice(0, deep)) : k ? [] : sl.L; if (!L.length) return; var pile = { y: y, L: [] }; piles.push(pile);
+      var half = Math.ceil(sl.L.length / 2), c = listOf(sl.g).ink, th = Math.min(.122, (HALF - .03) / Math.max(1, Math.ceil(half / 2)));
+      [0, 1, 2, 3].forEach(function (q4) { // two boards in a niche, one or two piles on each
+        var k = q4 % 2, up = q4 < 2, S = up ? sl.L.slice(0, half) : sl.L.slice(half), two = S.length > 2, deep = two ? Math.ceil(S.length / 2) : S.length, y = ROWS[sl.row] + (up ? HALF : 0), L = two ? (k ? S.slice(deep) : S.slice(0, deep)) : k ? [] : S; if (!L.length) return; var pile = { y: y, L: [] }; piles.push(pile);
         L.forEach(function (b, j) {
           var h = hash(b.id + b.t), len = BH * (.9 + (h % 11) / 100), o = { id: b.id, t: b.t, a: b.a, g: b.g, h: h, here: b.free > 0, slot: b.free > 0, pull: 0, aim: 0, bay: sl.bay, th: th * (.93 + (h % 8) / 100), hh: len, i: B.length, y: 0, to: 0 };
           o.ink = inks(c, (j + k) % 3); o.x = (two ? (k ? .288 : -.288) : 0) + ((h >> 4) % 7 - 3) * .004; o.page = Math.floor(o.i / per); var q = o.i % per; o.cx = (q % cols) * cw; o.cy = Math.floor(q / cols) * ch; o.ch = Math.min(ch - 2, cw * o.th / len);
@@ -451,19 +526,11 @@ function makeScene(T, canvas, calm) {
     geo.boundingSphere = new T.Sphere(V(0, 1.6, CZ), 7);
     mesh = new T.Mesh(geo, pages.map(function (g, i) { geo.addGroup(i * per * 36, Math.min(per, B.length - i * per) * 36, i); var t = tx(g.canvas); return new T.MeshStandardMaterial({ map: t, color: deepen(.78), roughness: .85, envMapIntensity: .5, vertexColors: true, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .1 }); })); group.add(mesh);
 
-    // the big boards: Bangla name first, the list's own name under it
-    var lc = document.createElement('canvas'); lc.width = lc.height = 2048; var lg = lc.getContext('2d'), sw = 1024, sh = 170; lg.textAlign = 'center'; lg.textBaseline = 'middle';
-    slots.forEach(function (l, i) {
-      var cx = (i % 2) * sw, cy = Math.floor(i / 2) * sh, a = listOf(l.g); if (cy + sh > 2048) return;
-      lg.save(); lg.beginPath(); lg.rect(cx, cy, sw, sh); lg.clip(); lg.fillStyle = a.ink; lg.fillRect(cx, cy, sw, sh); lg.strokeStyle = '#ffedc8'; lg.globalAlpha = .55; lg.lineWidth = 3; lg.strokeRect(cx + 9, cy + 9, sw - 18, sh - 18); lg.globalAlpha = 1; lg.fillStyle = '#fff8e6';
-      var f = fit(lg, a.bn, '700 $px "Anek Bangla", sans-serif', sw - 60, 130, [88, 84, 78, 72, 64, 54], 1); lg.fillText(f.L[0], cx + sw / 2, cy + (a.en ? 76 : 98));
-      if (a.en) { lg.fillStyle = '#ffedc8'; f = fit(lg, a.en, '600 $px "Anek Bangla", sans-serif', sw - 60, 44, [34, 30, 26], 1); lg.fillText(f.L[0], cx + sw / 2, cy + 144); }
-      lg.restore();
-    });
-    var lt = tx(lc), lm = new T.MeshStandardMaterial({ map: lt, color: deepen(.45), roughness: .9, envMapIntensity: .4, emissive: 0xffffff, emissiveMap: lt, emissiveIntensity: .42 });
-    slots.forEach(function (l, i) {
-      var pg = new T.PlaneGeometry(BW - .07, SIGN - .015), uv = pg.attributes.uv; for (var k = 0; k < 4; k++) uv.setXY(k, ((i % 2) * sw + uv.getX(k) * sw) / 2048, 1 - (Math.floor(i / 2) * sh + (1 - uv.getY(k)) * sh) / 2048);
-      var m = new T.Mesh(pg, lm); m.applyMatrix4(new T.Matrix4().multiplyMatrices(bayM[l.bay], new T.Matrix4().makeTranslation(0, ROWS[l.row] + CELL - SIGN / 2, .014))); group.add(m);
+    // the big boards, one for each list: the colour here, the words by ink()
+    plates = slots.map(function (l) {
+      var a = listOf(l.g), c = paint(1200, 280, function (g, w, h) { g.fillStyle = a.ink; g.fillRect(0, 0, w, h); var q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, 'rgba(255,240,210,.14)'); q.addColorStop(1, 'rgba(0,0,0,.2)'); g.fillStyle = q; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(255,237,200,.55)'; g.lineWidth = 5; g.strokeRect(14, 14, w - 28, h - 28); });
+      var m = new T.Mesh(new T.PlaneGeometry(BW - .07, SIGN - .015), new T.MeshBasicMaterial({ map: c, toneMapped: false })), at = new T.Matrix4().multiplyMatrices(bayM[l.bay], new T.Matrix4().makeTranslation(0, ROWS[l.row] + CELL - SIGN / 2, .014)); m.applyMatrix4(at); group.add(m);
+      return { at: at, bn: a.bn, en: a.en };
     });
     redraw();
   }
@@ -482,7 +549,7 @@ function makeScene(T, canvas, calm) {
   // ---------- the book that comes out ----------
   var hero = null;
   function coverArt(b) {
-    var c = document.createElement('canvas'); c.width = 640; c.height = 960; var g = c.getContext('2d'), k = b.ink, w = 640, h = 960;
+    var c = document.createElement('canvas'), z = (window.devicePixelRatio || 1) > 1.4 ? 1.7 : 1.25; c.width = 640 * z; c.height = 960 * z; var g = c.getContext('2d'), k = b.ink, w = 640, h = 960; g.scale(z, z);
     g.fillStyle = k[0]; g.fillRect(0, 0, w, h);
     g.save(); g.globalAlpha = .16; g.strokeStyle = g.fillStyle = k[1]; g.lineWidth = 5; var s = b.h % 5, i;
     if (s === 0) for (i = 1; i < 9; i++) { g.beginPath(); g.arc(520, 90, i * 52, 0, 7); g.stroke(); }
@@ -491,22 +558,21 @@ function makeScene(T, canvas, calm) {
     if (s === 3) for (i = 0; i < 11; i++) { g.beginPath(); for (var x = 0; x <= w; x += 16) g.lineTo(x, 40 + i * 46 + Math.sin(x / 70 + i * .7) * 20); g.stroke(); }
     if (s === 4) for (i = 0; i < 7; i++) g.fillRect(60 + i * 82, 330 - ((b.h >> i) % 7) * 34, 40, 700);
     g.restore();
-    g.fillStyle = k[1]; g.textBaseline = 'alphabetic'; g.textAlign = 'left';
-    var f = fit(g, b.t, '400 $px "Tiro Bangla", serif', 520, 300, [84, 74, 66, 58, 50, 44, 38, 33], 1.12), y = 84 + f.s * .8;
-    f.L.forEach(function (l) { g.fillText(l, 62, y); y += f.s * 1.12; });
-    var au = fit(g, b.a || '', '500 $px "Anek Bangla", sans-serif', 520, 80, [33, 29, 26], 1.2); g.globalAlpha = .85; y = Math.max(y + 8, y); au.L.forEach(function (l, j) { g.fillText(l, 62, y + 14 + j * au.s * 1.2); }); g.globalAlpha = 1;
+    var f = fit(g, b.t, '400 $px "Tiro Bangla", serif', 520, 300, [84, 74, 66, 58, 50, 44, 38, 33], 1.12), y = 84 + f.s * .8, out = [];
+    f.L.forEach(function (l) { out.push([l, y, '400 ' + f.s + 'px "Tiro Bangla", serif', 1]); y += f.s * 1.12; });
+    var au = fit(g, b.a || '', '500 $px "Anek Bangla", sans-serif', 520, 80, [33, 29, 26], 1.2); y += 8; au.L.forEach(function (l, j) { out.push([l, y + 14 + j * au.s * 1.2, '500 ' + au.s + 'px "Anek Bangla", sans-serif', .85]); }); b.cover = out; // words() writes these
     var r = g.createLinearGradient(0, 0, 60, 0); r.addColorStop(0, 'rgba(0,0,0,.4)'); r.addColorStop(.5, 'rgba(255,255,255,.12)'); r.addColorStop(.62, 'rgba(0,0,0,.22)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 60, h);
     return c;
   }
   function tx(c) { var t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = gl.capabilities.getMaxAnisotropy(); return t; }
   function takeHero(b, ghost) {
     dropHero();
-    var sp = document.createElement('canvas'); sp.width = 216; sp.height = 600; var sg = sp.getContext('2d'); sg.translate(216, 0); sg.rotate(Math.PI / 2); spine(sg, b, 0, 0, 600, 216);
+    var sp = document.createElement('canvas'); sp.width = 216; sp.height = 600; var sg = sp.getContext('2d'); sg.translate(216, 0); sg.rotate(Math.PI / 2); spine(sg, b, 0, 0, 600, 216, true);
     var side = function (t, c) { return new T.MeshStandardMaterial({ map: t || null, color: c || 0x8c8478, roughness: .8, envMapIntensity: .12, emissive: 0xffffff, emissiveMap: t || null, emissiveIntensity: t ? .5 : 0, transparent: !!ghost, opacity: ghost ? .8 : 1 }); };
     var paper = side(null, 0xe9ddc0), cov = side(tx(coverArt(b))), th = Math.max(.065, Math.min(b.th, .11));
     var m = new T.Mesh(new T.BoxGeometry(th, BH, BD), [cov, side(null, b.ink[0]), paper, paper, side(tx(sp)), paper]);
     m.scale.set(b.th / th, b.hh / BH, 1); scene.add(m); m.renderOrder = 5;
-    hero = { m: m, b: b, th: th, pull: 0, k: 0, c: { sx: .5, sy: .5, h: .5, ry: 0, rx: 0, rz: 0 }, sc: 0 }; b.held = true; b.pull = 0; b.slot = false; if (mesh) place(b); return hero;
+    hero = { m: m, b: b, ghost: !!ghost, th: th, pull: 0, k: 0, c: { sx: .5, sy: .5, h: .5, ry: 0, rx: 0, rz: 0 }, sc: 0 }; b.held = true; b.pull = 0; b.slot = false; if (mesh) place(b); return hero;
   }
   function dropHero() {
     if (!hero) return; scene.remove(hero.m); hero.m.geometry.dispose(); hero.m.material.forEach(function (x) { if (x.map) x.map.dispose(); x.dispose(); });
@@ -542,13 +608,13 @@ function makeScene(T, canvas, calm) {
   function wait(s) { return run(s, function () {}); }
 
   var off = { x: 0, y: 0 }, inside = 0, near = 0, nearAim = 0, shotFov = 45, view = { a: 0, d: 5.6, y: EYE }, aim = { a: 0, d: 5.6, y: EYE }, open = 0, sway = { x: 0, y: 0, tx: 0, ty: 0 }, free = false, intro = 1;
-  function rest() { return tall ? 5.2 : 7; }
+  function rest() { return tall ? 4.9 : 7; }
   // outside, the camera stands exactly where the photograph was taken, and the picture covers the screen
   function outOff() {
     var S = SHOTS[tall ? 'tall' : 'wide'], k = Math.max(W / S.w, H / S.h) * (1.045 + intro * .12), x = (W - S.w * k) * (W / H < 1.35 && !tall ? .82 : S.px) + S.vp[0] * k, y = (H - S.h * k) * S.py + S.vp[1] * k;
     shotFov = Math.atan(H / 2 / (S.f * k)) * 360 / Math.PI; return { x: .5 - x / W, y: .5 - y / H };
   }
-  function roomFov() { return tall ? 56 : Math.max(34, Math.min(56, Math.atan(.735 * H / W) * 360 / Math.PI)); } // on a wide screen every shelf is in view at once
+  function roomFov() { return tall ? 56 : Math.max(30, Math.min(56, Math.atan(Math.max(.735 * H / W, .134 / Math.max(.25, .55 - 92 / H))) * 360 / Math.PI)); } // on a wide screen every shelf is in view at once
   var pB = V(0, 0, 0), lB = V(0, 0, 0), pA = V(0, 0, 0), path = null, pathFor = '';
   function ramp(a, b, x) { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
   function moveCam(dt) {
@@ -566,16 +632,18 @@ function makeScene(T, canvas, calm) {
       var fv = shotFov + (roomFov() - shotFov) * ramp(.05, .8, t); if (Math.abs(fv - cam.fov) > .001) { cam.fov = fv; cam.updateProjectionMatrix(); }
       clouds.forEach(function (q) { var v = q.dive ? OUT.dive.value * q.op : q.op * (1 - ramp(20, 9, pA.z)); q.m.material.uniforms.op.value = v; q.m.visible = v > .01; });
     }
-    outside.visible = inside < 1;
+    outside.visible = inside < 1; roof.visible = cam.position.z > 1.7; ['wide', 'tall'].forEach(function (k) { homes[k].visible = (k === 'tall') === tall && cam.position.z > 20; });
     cam.setViewOffset(W, H, off.x * W, off.y * H, W, H); cam.updateMatrixWorld();
     doors.forEach(function (d) { d.g.rotation.y = d.s * open * 1.75; });
   }
 
   // ---------- drawing ----------
   var last = 0, slow = 0, dpr = 1, stamp = 0, was = [], still = 0, fine = false, on = true, api = {};
+  // the screen's own sharpness, times how far the visitor has enlarged the page itself
+  function sharp(max) { var v = window.visualViewport ? window.visualViewport.scale : 1; return Math.min((window.devicePixelRatio || 1) * Math.max(1, v), max, Math.sqrt(12e6 / (W * H))); }
   function size() {
     W = canvas.clientWidth || innerWidth; H = canvas.clientHeight || innerHeight; tall = W / H < .8; cam.aspect = W / H; cam.fov = inside ? roomFov() : cam.fov; useShot(tall ? 'tall' : 'wide');
-    dpr = Math.min(window.devicePixelRatio || 1, tall ? 1.8 : 2) * (slow > 1 ? .6 : slow ? .8 : 1); gl.setPixelRatio(dpr); gl.setSize(W, H, false); cam.updateProjectionMatrix(); fine = false;
+    dpr = Math.min(window.devicePixelRatio || 1, tall ? 1.8 : 2) * (slow > 1 ? .6 : slow ? .8 : 1); gl.setPixelRatio(dpr); gl.setSize(W, H, false); cam.updateProjectionMatrix(); fine = false; inkK = sharp(3); stamp++;
     if (inside === 1 && !hero) aim.d = Math.min(aim.d, rest());
     if (api.onsize) api.onsize();
   }
@@ -586,10 +654,10 @@ function makeScene(T, canvas, calm) {
     if (raw < .5) { spent += raw; if (++frames === 90) { if (spent / 90 > .034 && slow < 2) { slow++; size(); } spent = frames = 0; } }
     if (!api.hold) step(dt, now);
     // while things move the picture may be coarser; the moment they rest it is drawn once at the screen's full sharpness
-    var full = Math.min(window.devicePixelRatio || 1, tall ? 3 : 2.5), is = [stamp, W, H].concat(cam.matrixWorld.elements, hero ? hero.m.position.toArray().concat(hero.m.quaternion.toArray(), hero.k) : []);
+    var full = sharp(3), is = [stamp, W, H].concat(cam.matrixWorld.elements, hero ? hero.m.position.toArray().concat(hero.m.quaternion.toArray(), hero.k) : []);
     still = is.length === was.length && is.every(function (v, i) { return Math.abs(v - was[i]) < 2e-4; }) && !jobs.length ? still + 1 : 0; was = is;
-    if (inside === 1 && dpr < full && still > 8) { if (fine) return; fine = true; gl.setPixelRatio(full); } else if (fine) { fine = false; gl.setPixelRatio(dpr); }
-    dust.visible = !fine; gl.render(scene, cam); if (api.onframe) api.onframe();
+    if (inside === 1 && dpr < full && still > 8) { if (fine) return; fine = true; gl.setPixelRatio(full); inkK = full; } else if (fine) { fine = false; gl.setPixelRatio(dpr); }
+    dust.visible = !fine; fade(); gl.render(scene, cam); write(); if (api.onframe) api.onframe();
   }
   function step(dt, now) {
     jobs.slice().forEach(function (j) { j.t = Math.min(1, j.t + dt / j.d); j.f(j.e(j.t)); if (j.t >= 1) { jobs.splice(jobs.indexOf(j), 1); j.ok(); } });
@@ -597,14 +665,14 @@ function makeScene(T, canvas, calm) {
     if (mesh) B.forEach(function (b) { var u = b.to - b.y; if (Math.abs(u) > .0004) { b.y += calm ? u : u * (1 - Math.exp(-dt * 7)); if (!b.held) place(b); } if (b.held) return; var d = b.aim - b.pull; if (Math.abs(d) > .0005) { b.pull += calm ? d : d * (1 - Math.exp(-dt * 11)); place(b); } });
     if (!calm) { OUT.time.value += dt; dust.rotation.y = Math.sin(now / 9000) * .05; dust.position.y = Math.sin(now / 5200) * .12; }
   }
-  document.addEventListener('visibilitychange', function () { stamp++; }); window.addEventListener('resize', size); size(); requestAnimationFrame(frame);
+  document.addEventListener('visibilitychange', function () { stamp++; }); window.addEventListener('resize', size); if (window.visualViewport) window.visualViewport.addEventListener('resize', function () { fine = false; stamp++; }); size(); requestAnimationFrame(frame);
 
   // ---------- touch and mouse ----------
   var ray = new T.Raycaster(), pt = new T.Vector2(), down = null, hover = null, fingers = {}, pinch = 0;
   function hit(x, y) {
     if (!mesh || !free) return null; pt.set(x / W * 2 - 1, 1 - y / H * 2); ray.setFromCamera(pt, cam); var h = ray.intersectObject(mesh)[0]; if (!h) return null; var b = B[Math.floor(h.faceIndex / 12)]; return b && b.here ? b : null;
   }
-  function clampAim() { var m = bayA[BAYS - 1]; aim.a = Math.max(-m, Math.min(m, aim.a)); aim.d = Math.max(1.35, Math.min(rest(), aim.d)); aim.y = Math.max(.6, Math.min(2.35, aim.y)); if (aim.d > rest() - .25) aim.y = EYE; }
+  function clampAim() { var m = bayA[BAYS - 1]; aim.a = Math.max(-m, Math.min(m, aim.a)); aim.d = Math.max(1.35, Math.min(rest(), aim.d)); aim.y = Math.max(.75, Math.min(3, aim.y)); if (aim.d > rest() - .25) aim.y = EYE; }
   function zoom(d, x, y) { d = Math.max(1.35, Math.min(rest(), d)); var f = Math.tan(cam.fov * Math.PI / 360), k = aim.d - d; aim.a += (x / W * 2 - 1) * f * cam.aspect * k / R; aim.y += (1 - y / H * 2) * f * k; aim.d = d; clampAim(); }
   function setHover(b) { if (b === hover) return; if (hover && hover.aim === .07) hover.aim = 0; hover = b; if (b && !b.aim) b.aim = .07; canvas.style.cursor = b ? 'pointer' : free ? 'grab' : ''; if (api.onhover) api.onhover(b); }
   canvas.addEventListener('pointerdown', function (e) { fingers[e.pointerId] = e; down = { x: e.clientX, y: e.clientY, a: aim.a, yy: aim.y, n: nearAim, moved: false }; pinch = 0; try { canvas.setPointerCapture(e.pointerId); } catch (x) {} });
@@ -621,20 +689,22 @@ function makeScene(T, canvas, calm) {
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up); canvas.addEventListener('pointerleave', function () { setHover(null); });
   window.addEventListener('wheel', function (e) {
     if (e.target.closest && e.target.closest('.scrolls')) return;
-    if (free) { zoom(aim.d * Math.exp(e.deltaY * .0011), e.clientX, e.clientY); if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) aim.a += e.deltaX * .001; clampAim(); if (api.onlook) api.onlook(); } else if (!inside) nearAim = Math.max(0, Math.min(1, nearAim + e.deltaY * .0011));
-  }, { passive: true });
+    if (e.ctrlKey) e.preventDefault(); var by = e.ctrlKey ? Math.max(-30, Math.min(30, e.deltaY)) * .011 : e.deltaY * .0011;
+    if (free) { zoom(aim.d * Math.exp(by), e.clientX, e.clientY); if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) aim.a += e.deltaX * .001; clampAim(); if (api.onlook) api.onlook(); } else if (!inside) nearAim = Math.max(0, Math.min(1, nearAim + by));
+  }, { passive: false });
+  var g0 = 0; [['gesturestart', function () { g0 = aim.d; }], ['gesturechange', function (e) { if (free) zoom(g0 / e.scale, e.clientX, e.clientY); }]].forEach(function (q) { window.addEventListener(q[0], function (e) { e.preventDefault(); q[1](e); }, { passive: false }); }); // the same on a Mac
 
   // ---------- what the page can ask for ----------
   function face(b, d) { var m = bayA[BAYS - 1]; aim.a = Math.max(-m, Math.min(m, bayA[b.bay] + Math.atan(b.x / R))); aim.d = d; aim.y = d < 2.6 ? b.y : EYE + (b.y - EYE) * .6; }
   api.setBooks = setBooks;
   api.lists = function () { return Object.keys(secs).map(function (g) { return { g: g, name: secs[g].name, ink: secs[g].ink }; }); };
-  api.goTo = function (g) { var o = secs[g]; if (!free || !o) return; aim.a = bayA[o.bay]; aim.d = o.ys.length > 2 ? 3.6 : 2.75; aim.y = (o.ys[0] + o.ys[o.ys.length - 1]) / 2 * .6 + EYE * .4; };
+  api.goTo = function (g) { var o = secs[g]; if (!free || !o) return; aim.a = bayA[o.bay]; aim.d = tall ? 2.75 : 2.3; aim.y = o.y; };
   api.ready = function () { return Promise.all([ready[shotA], ready.door, ready.room]); };
   api.intro = function () { run(3.2, function (t) { intro = 1 - t; }, E.o); };
   api.enter = function () {
     aim.a = view.a = 0; aim.y = view.y = EYE; aim.d = view.d = rest(); var o = { x: off.x, y: off.y };
     wait(calm ? 0 : 2.9).then(function () { run(1.5, function (t) { open = t; }, E.s); });
-    return run(5.6, function (t) { inside = t; var k = 1 - ramp(.02, .5, t); off.x = o.x * k; off.y = o.y * k + (tall ? -.035 : -.03) * t; }, E.dive).then(function () { inside = 1; cam.fov = roomFov(); cam.updateProjectionMatrix(); free = true; canvas.style.cursor = 'grab'; });
+    return run(5.6, function (t) { inside = t; var k = 1 - ramp(.02, .5, t); off.x = o.x * k; off.y = o.y * k + (tall ? -.035 : -.05) * t; }, E.dive).then(function () { inside = 1; cam.fov = roomFov(); cam.updateProjectionMatrix(); free = true; canvas.style.cursor = 'grab'; });
   };
   api.leave = function () {
     free = false; setHover(null); clear(); nearAim = near = 0; aim.a = 0; aim.d = rest(); aim.y = EYE; var o = { x: off.x, y: off.y }, g = outOff();
